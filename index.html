@@ -252,6 +252,7 @@
         </div>
 
         <a class="join-cta" href="https://v.wjx.cn/vm/OtciWDS.aspx" target="_blank" rel="noopener">在线填写报名表 →</a>
+        <a class="join-secondary" href="https://v.wjx.cn/vm/wKqphtp.aspx" target="_blank" rel="noopener" data-skip-agree>已经是社员？填写人员统计 →</a>
       </div>
 
       <div class="qr">
@@ -272,6 +273,7 @@
   </div>
   <div class="wrap foot-note">
     本页照片均由社员拍摄。如有同学不希望出镜，请通过 <a href="tel:15063905692">15063905692</a> 联系我们，我们会立即删除。
+    <a href="#" id="noticeOpen" style="margin-left:6px">照片使用说明</a>
   </div>
 </footer>
 
@@ -421,6 +423,21 @@
   })();
 </script>
 
+<div class="agree-mask" id="noticeMask">
+  <div class="agree notice-card" role="dialog" aria-modal="true" aria-labelledby="noticeTitle" style="position:relative">
+    <button class="agree-close" id="noticeClose" aria-label="关闭">×</button>
+    <h3 id="noticeTitle">关于本页照片</h3>
+    <p class="lead">本页照片均由九天无人机社团成员拍摄，用于展示社团作品。</p>
+    <p class="notice-p">如果照片里有你，而你不希望出镜，请把 <b>照片编号</b> 发到
+      <a href="mailto:zjhxxrc@outlook.com">zjhxxrc@outlook.com</a>，我们会尽快删除。</p>
+    <p class="notice-p tip">照片编号在每张照片的左下角（例如 <span class="num-demo">12</span>），点开大图也能看到。</p>
+    <div class="btns">
+      <button type="button" id="noticeLater">知道了</button>
+      <button type="button" class="go" id="noticeOk">不再提示</button>
+    </div>
+  </div>
+</div>
+
 <div class="agree-mask" id="agreeMask">
   <div class="agree" role="dialog" aria-modal="true" aria-labelledby="agreeTitle" style="position:relative">
     <button class="agree-close" id="agreeClose" aria-label="关闭">×</button>
@@ -435,6 +452,36 @@
     </div>
   </div>
 </div>
+
+<script>
+/* 首次进入 · 照片使用说明弹窗 */
+(function () {
+  const KEY = 'nhuavc_photo_notice_v1';
+  const mask = document.getElementById('noticeMask');
+  if (!mask) return;
+
+  function open()  { mask.classList.add('on');  document.body.style.overflow = 'hidden'; }
+  function close() { mask.classList.remove('on'); document.body.style.overflow = ''; }
+
+  let seen = false;
+  try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (!seen) setTimeout(open, 700);
+
+  document.getElementById('noticeClose').addEventListener('click', close);
+  document.getElementById('noticeLater').addEventListener('click', close);
+  document.getElementById('noticeOk').addEventListener('click', function () {
+    try { localStorage.setItem(KEY, '1'); } catch (e) {}
+    close();
+  });
+  mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && mask.classList.contains('on')) close();
+  });
+
+  const again = document.getElementById('noticeOpen');
+  if (again) again.addEventListener('click', function (e) { e.preventDefault(); open(); });
+})();
+</script>
 
 <script src="agreement.js?v=20261128j"></script>
 <script>
@@ -469,6 +516,7 @@
   function close() { mask.classList.remove('on'); document.body.style.overflow = ''; }
 
   document.querySelectorAll('a[href*="wjx.cn"]').forEach(function (a) {
+    if (a.hasAttribute('data-skip-agree')) return;   /* 社员统计等外部表单不弹入社须知 */
     a.addEventListener('click', function (e) { e.preventDefault(); open(); });
   });
   document.getElementById('agreeClose').addEventListener('click', close);
