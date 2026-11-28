@@ -61,7 +61,7 @@
 
     <div class="btns">
       <a href="index.html">先不报名</a>
-      <a href="https://v.wjx.cn/vm/OVliDAk.aspx" id="go" class="go disabled" target="_blank" rel="noopener">同意并继续 →</a>
+      <a href="https://v.wjx.cn/vm/OtciWDS.aspx" id="go" class="go disabled" target="_blank" rel="noopener">同意并继续 →</a>
     </div>
   </div>
 </main>
@@ -91,8 +91,23 @@
   });
   if (window.CLUB && window.CLUB.formUrl) go.href = window.CLUB.formUrl;
 
+  const OPEN = !(window.CLUB && window.CLUB.formOpen === false);
+  if (!OPEN) {
+    go.classList.add('disabled');
+    go.textContent = '本期报名已结束';
+    go.removeAttribute('href');
+    const p = document.createElement('p');
+    p.className = 'closed-note';
+    p.innerHTML = '本期报名已结束。想加入的同学请加社长微信 <b>' +
+      ((window.CLUB && window.CLUB.contact) || '') + '</b>，或下学期再来看看。';
+    go.parentNode.insertBefore(p, go);
+  }
+
   chk.addEventListener('change', function () {
-    go.classList.toggle('disabled', !chk.checked);
+    go.classList.toggle('disabled', !chk.checked || !OPEN);
+  });
+  go.addEventListener('click', function (e) {
+    if (!chk.checked || !OPEN) { e.preventDefault(); }
   });
 })();
 </script>
