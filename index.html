@@ -6,7 +6,7 @@
 <title>九天无人机社团 · 青岛西海岸新区胶南第一高级中学</title>
 <meta name="description" content="九天无人机社团官方主页：校园航拍、无人机竞技、后期剪辑。招新中，欢迎加入。">
 <link rel="icon" href="assets/mark.png">
-<link rel="stylesheet" href="style.css?v=20261128g">
+<link rel="stylesheet" href="style.css?v=20261128h">
 </head>
 <body>
 
@@ -258,7 +258,7 @@
   </div>
 </footer>
 
-<script src="gallery-data.js?v=20261128g"></script>
+<script src="gallery-data.js?v=20261128h"></script>
 <script>
   /* 滚动淡入 */
   const io = new IntersectionObserver((entries) => {
@@ -402,6 +402,57 @@
       if (e.key === 'ArrowRight') show(cur + 1);
     });
   })();
+</script>
+
+<div class="agree-mask" id="agreeMask">
+  <div class="agree" role="dialog" aria-modal="true" aria-labelledby="agreeTitle" style="position:relative">
+    <button class="agree-close" id="agreeClose" aria-label="关闭">×</button>
+    <h3 id="agreeTitle">入社须知</h3>
+    <p class="lead">加入九天无人机社团前，请先读完下面 7 条。勾选同意后才能填写报名表。</p>
+    <ol id="agreeList"></ol>
+    <label class="chk"><input type="checkbox" id="agreeChk"><span>我已认真阅读并同意以上全部条款</span></label>
+    <div class="btns">
+      <button type="button" id="agreeCancel">取消</button>
+      <button type="button" class="go" id="agreeGo" disabled>同意并继续 →</button>
+    </div>
+  </div>
+</div>
+
+<script src="agreement.js?v=20261128h"></script>
+<script>
+(function () {
+  const mask = document.getElementById('agreeMask');
+  if (!mask) return;
+  const list = document.getElementById('agreeList');
+  const chk  = document.getElementById('agreeChk');
+  const go   = document.getElementById('agreeGo');
+  const url  = (window.CLUB && window.CLUB.formUrl) || 'https://v.wjx.cn/vm/OVliDAk.aspx';
+
+  (window.CLUB && window.CLUB.agreement || []).forEach(function (t) {
+    const li = document.createElement('li');
+    li.innerHTML = t;
+    list.appendChild(li);
+  });
+
+  function open()  { mask.classList.add('on'); document.body.style.overflow = 'hidden'; }
+  function close() { mask.classList.remove('on'); document.body.style.overflow = ''; }
+
+  document.querySelectorAll('a[href*="wjx.cn"]').forEach(function (a) {
+    a.addEventListener('click', function (e) { e.preventDefault(); open(); });
+  });
+  document.getElementById('agreeClose').addEventListener('click', close);
+  document.getElementById('agreeCancel').addEventListener('click', close);
+  chk.addEventListener('change', function () { go.disabled = !chk.checked; });
+  go.addEventListener('click', function () {
+    if (!chk.checked) return;
+    window.open(url, '_blank', 'noopener');
+    close();
+  });
+  mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && mask.classList.contains('on')) close();
+  });
+})();
 </script>
 </body>
 </html>
