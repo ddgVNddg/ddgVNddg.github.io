@@ -448,6 +448,7 @@
     window.open(url, '_blank', 'noopener');
     close();
   });
+  if (location.hash === '#agree') open();
   mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' && mask.classList.contains('on')) close();
