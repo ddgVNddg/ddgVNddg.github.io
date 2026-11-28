@@ -332,3 +332,27 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#fff}
 }
 .foot-note a{color:var(--teal);text-decoration:none}
 .foot-note a:hover{text-decoration:underline}
+
+/* 照片使用说明弹窗 */
+.notice-card{max-width:520px}
+.notice-p{font-size:14px;line-height:1.9;color:var(--ink);margin:0 0 10px}
+.notice-p b{color:#C0392B;font-weight:700}
+.notice-p a{color:var(--teal);font-weight:700;text-decoration:none}
+.notice-p a:hover{text-decoration:underline}
+.notice-p.tip{font-size:13px;color:var(--muted);background:var(--tint);
+  border-radius:10px;padding:12px 14px;margin-top:2px}
+.num-demo{display:inline-block;min-width:22px;text-align:center;padding:1px 6px;
+  background:rgba(10,30,42,.72);color:#fff;border-radius:5px;font-size:12px;font-weight:700}
+
+/* 社员统计入口（次级按钮） */
+.join-secondary{
+  display:inline-block;margin-top:14px;margin-left:12px;
+  background:transparent;color:#fff;font-weight:700;
+  padding:11px 26px;border-radius:999px;font-size:13.5px;letter-spacing:.3px;
+  border:1.5px solid rgba(255,255,255,.55);text-decoration:none;
+  transition:background .2s,border-color .2s,transform .2s;
+}
+.join-secondary:hover{background:rgba(255,255,255,.14);border-color:#fff;transform:translateY(-1px)}
+@media (max-width:600px){
+  .join-secondary{display:block;margin:12px 0 0;text-align:center}
+}
