@@ -109,7 +109,7 @@
     <div class="sec-head reveal">
       <div class="k">Gallery</div>
       <h2>作品墙</h2>
-      <p>社团作品精选 · 共 <span id="gcount">139</span> 张，点开可看大图</p>
+      <p>社团作品精选 · 共 <span id="gcount">148</span> 张，点开可看大图</p>
     </div>
   </div>
   <div class="wall" id="wall"></div>
@@ -302,7 +302,11 @@
       img.loading = 'lazy';
       img.decoding = 'async';
       img.alt = '作品 ' + (k + 1);
+      const num = document.createElement('span');
+      num.className = 'tile-num';
+      num.textContent = k + 1;
       fig.appendChild(img);
+      fig.appendChild(num);
       return fig;
     }
 
