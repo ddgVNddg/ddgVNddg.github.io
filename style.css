@@ -120,6 +120,8 @@ section{padding:84px 0}
 .videos{background:#fff}
 .video-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
 .vcard{margin:0}
+.vcard.main{max-width:1000px;margin:0 auto 34px}
+.vcard.main .vbox{border-radius:18px}
 .vbox{
   position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#0B1016;
   box-shadow:0 18px 44px rgba(15,58,77,.16), 0 0 0 1px rgba(220,234,242,.9);
