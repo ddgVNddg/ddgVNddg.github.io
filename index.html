@@ -23,7 +23,7 @@
       <a href="#team">三个部门</a>
       <a href="#join">加入我们</a>
     </nav>
-    <a class="btn-join" href="https://v.wjx.cn/vm/OVliDAk.aspx" target="_blank" rel="noopener">我要加入</a>
+    <a class="btn-join" href="https://v.wjx.cn/vm/OtciWDS.aspx" target="_blank" rel="noopener">我要加入</a>
   </div>
 </header>
 
@@ -34,7 +34,7 @@
     <p class="slogan">用镜头，记录胶南一中的每个瞬间</p>
     <p class="lead">我们不只有无人机。只要你对摄影感兴趣、愿意为学校做点事，手上有自己的设备——无人机、相机、运动相机都算，或者你会剪辑，这里就有你的位置。</p>
     <div class="actions">
-      <a class="btn primary" href="https://v.wjx.cn/vm/OVliDAk.aspx" target="_blank" rel="noopener">报名加入</a>
+      <a class="btn primary" href="https://v.wjx.cn/vm/OtciWDS.aspx" target="_blank" rel="noopener">报名加入</a>
       <a class="btn ghost" href="#team">看看三个部门</a>
     </div>
   </div>
@@ -251,7 +251,7 @@
           <div>邮箱：<a href="mailto:zjhxxrc@outlook.com">zjhxxrc@outlook.com</a></div>
         </div>
 
-        <a class="join-cta" href="https://v.wjx.cn/vm/OVliDAk.aspx" target="_blank" rel="noopener">在线填写报名表 →</a>
+        <a class="join-cta" href="https://v.wjx.cn/vm/OtciWDS.aspx" target="_blank" rel="noopener">在线填写报名表 →</a>
       </div>
 
       <div class="qr">
@@ -425,6 +425,7 @@
     <p class="lead">加入九天无人机社团前，请先读完下面 7 条。勾选同意后才能填写报名表。</p>
     <ol id="agreeList"></ol>
     <label class="chk"><input type="checkbox" id="agreeChk"><span>我已认真阅读并同意以上全部条款</span></label>
+    <p class="closed-note" id="agreeClosed" style="display:none"></p>
     <div class="btns">
       <button type="button" id="agreeCancel">取消</button>
       <button type="button" class="go" id="agreeGo" disabled>同意并继续 →</button>
@@ -440,7 +441,20 @@
   const list = document.getElementById('agreeList');
   const chk  = document.getElementById('agreeChk');
   const go   = document.getElementById('agreeGo');
-  const url  = (window.CLUB && window.CLUB.formUrl) || 'https://v.wjx.cn/vm/OVliDAk.aspx';
+  const url  = (window.CLUB && window.CLUB.formUrl) || 'https://v.wjx.cn/vm/OtciWDS.aspx';
+  const OPEN = !(window.CLUB && window.CLUB.formOpen === false);
+  const WX   = (window.CLUB && window.CLUB.contact) || '';
+
+  if (!OPEN) {
+    const note = document.getElementById('agreeClosed');
+    if (note) {
+      note.style.display = '';
+      note.innerHTML = '本期报名已结束。想加入的同学请加社长微信 <b>' + WX +
+        '</b>，或下学期再来看看。';
+    }
+    go.textContent = '本期报名已结束';
+    go.disabled = true;
+  }
 
   (window.CLUB && window.CLUB.agreement || []).forEach(function (t) {
     const li = document.createElement('li');
@@ -456,9 +470,9 @@
   });
   document.getElementById('agreeClose').addEventListener('click', close);
   document.getElementById('agreeCancel').addEventListener('click', close);
-  chk.addEventListener('change', function () { go.disabled = !chk.checked; });
+  chk.addEventListener('change', function () { go.disabled = !chk.checked || !OPEN; });
   go.addEventListener('click', function () {
-    if (!chk.checked) return;
+    if (!chk.checked || !OPEN) return;
     window.open(url, '_blank', 'noopener');
     close();
   });
