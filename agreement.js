@@ -1,6 +1,14 @@
 /* 九天无人机社团 · 统一配置与入社须知 */
 window.CLUB = {
-  formUrl: 'https://v.wjx.cn/vm/OVliDAk.aspx',
+  /* 报名表地址 —— 换问卷只改这一行 */
+  formUrl: 'https://v.wjx.cn/vm/OtciWDS.aspx',
+
+  /* 报名开关 —— 问卷截止或关闭时，把 true 改成 false，
+     全站按钮会自动显示「本期报名已结束」，不会跳到死链接 */
+  formOpen: true,
+
+  /* 报名关闭后引导加的微信 */
+  contact: '15063905692',
 
   agreement: [
     '所有拍摄素材须为 <b>JPG / PNG</b> 格式，<b>禁止拍摄 RAW</b> 格式。',
