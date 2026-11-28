@@ -317,3 +317,10 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#fff}
 .tp-fig figcaption strong{font-size:15.5px;color:var(--ink);letter-spacing:.3px}
 .tp-fig figcaption span{font-size:13px;color:var(--muted)}
 @media (max-width:600px){ .team-photo{padding:52px 0 64px} .tp-fig img{border-radius:14px} }
+/* 报名关闭提示 */
+.closed-note{
+  margin:14px 0 0;padding:12px 14px;border-radius:10px;
+  background:#FFF4E0;color:#8A5300;font-size:14px;line-height:1.7;
+  border:1px solid #FFE0B0;
+}
+.closed-note b{color:#8A5300}
