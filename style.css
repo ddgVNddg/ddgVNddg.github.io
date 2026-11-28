@@ -116,6 +116,22 @@ section{padding:84px 0}
 .about-card img{width:170px;margin:0 auto 22px;mix-blend-mode:multiply}
 .about-card p{font-size:13.5px;color:var(--muted);letter-spacing:.5px}
 
+/* ---------- video ---------- */
+.videos{background:#fff}
+.video-box{
+  max-width:920px;margin:0 auto;border-radius:20px;overflow:hidden;background:#0B1016;
+  box-shadow:0 22px 56px rgba(15,58,77,.18), 0 0 0 1px rgba(220,234,242,.9);
+  aspect-ratio:16/9;
+}
+.video-box video{width:100%;height:100%;display:block;object-fit:contain;background:#0B1016}
+.video-cap{
+  max-width:920px;margin:16px auto 0;display:flex;justify-content:space-between;
+  align-items:center;gap:16px;font-size:14px;color:var(--muted);flex-wrap:wrap;
+}
+.video-cap span{font-weight:700;color:var(--ink)}
+.video-cap a{color:var(--teal);font-weight:700;border-bottom:1px solid rgba(46,134,184,.35);padding-bottom:1px}
+.video-cap a:hover{border-bottom-color:var(--teal)}
+
 /* ---------- activity ---------- */
 .activity{background:var(--tint)}
 .acts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
