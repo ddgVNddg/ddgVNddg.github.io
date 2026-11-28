@@ -3,19 +3,31 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="refresh" content="1;url=https://v.wjx.cn/vm/OVliDAk.aspx">
-<title>正在打开报名表 · 九天无人机社团</title>
+<title>入社须知 · 九天无人机社团</title>
+<meta name="description" content="九天无人机社团入社须知，阅读并同意后填写报名表。">
 <link rel="icon" href="assets/mark.png">
-<link rel="stylesheet" href="style.css?v=20261128g">
+<link rel="stylesheet" href="style.css?v=20261128h">
 <style>
-  .go{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:40px 20px;text-align:center;
-    background:radial-gradient(700px 400px at 80% -10%, rgba(46,134,184,.13), transparent 70%), #fff}
-  .go h1{font-size:24px;color:#17618C;margin-bottom:12px}
-  .go p{color:var(--muted);font-size:14.5px;margin-bottom:26px}
-  .go a{display:inline-block;background:var(--teal);color:#fff;font-weight:700;
-    padding:13px 34px;border-radius:999px;font-size:15px;transition:background .2s,transform .2s}
-  .go a:hover{background:var(--teal-dark);transform:translateY(-2px)}
-  .go .tip{margin-top:26px;font-size:12.5px;color:#9AAAB8}
+  .page-head{padding:48px 0 8px;text-align:center;
+    background:radial-gradient(700px 360px at 80% -20%, rgba(46,134,184,.14), transparent 70%), #fff}
+  .page-head h1{font-size:clamp(26px,3.6vw,36px);color:#17618C;letter-spacing:1px}
+  .page-head p{color:var(--muted);margin-top:10px;font-size:14.5px}
+  .agree-card{max-width:660px;margin:30px auto 70px;background:#fff;border:1px solid var(--line);
+    border-radius:20px;padding:34px 32px 30px;box-shadow:0 18px 44px rgba(15,58,77,.08)}
+  .agree-card ol{margin:0;padding-left:22px}
+  .agree-card li{font-size:15px;line-height:1.95;color:var(--ink);margin-bottom:12px}
+  .agree-card li b{color:#C0392B}
+  .chk{display:flex;gap:10px;align-items:flex-start;margin-top:24px;padding:16px;
+    background:var(--tint);border-radius:12px;font-size:14px;color:var(--ink);cursor:pointer}
+  .chk input{margin-top:3px;width:17px;height:17px;flex:none;accent-color:var(--teal)}
+  .btns{display:flex;gap:12px;margin-top:24px;justify-content:flex-end}
+  .btns a,.btns button{font-family:inherit;font-size:15px;font-weight:700;border-radius:999px;
+    padding:12px 30px;cursor:pointer;border:1px solid var(--line);background:#fff;color:var(--muted);
+    text-align:center}
+  .btns a.go{background:var(--teal);border-color:var(--teal);color:#fff;text-decoration:none}
+  .btns a.go.disabled{background:#C9D8E2;border-color:#C9D8E2;pointer-events:none;cursor:not-allowed}
+  @media (max-width:600px){ .agree-card{padding:26px 20px}
+    .btns{flex-direction:column-reverse} .btns a,.btns button{width:100%} }
 </style>
 </head>
 <body>
@@ -31,17 +43,58 @@
   </div>
 </header>
 
-<div class="go">
-  <div>
-    <h1>正在打开报名表…</h1>
-    <p>如果 1 秒后没有自动跳转，点下面的按钮</p>
-    <a href="https://v.wjx.cn/vm/OVliDAk.aspx">填写报名表 →</a>
-    <div class="tip">报名表由问卷星提供，支持上传作品照片 / 视频</div>
+<div class="page-head">
+  <div class="wrap">
+    <h1>入社须知</h1>
+    <p>请先读完下面 7 条，勾选同意后才能填写报名表</p>
   </div>
 </div>
 
+<main class="wrap">
+  <div class="agree-card">
+    <ol id="list"></ol>
+
+    <label class="chk">
+      <input type="checkbox" id="agreeChk">
+      <span>我已认真阅读并同意以上全部条款</span>
+    </label>
+
+    <div class="btns">
+      <a href="index.html">先不报名</a>
+      <a href="https://v.wjx.cn/vm/OVliDAk.aspx" id="go" class="go disabled" target="_blank" rel="noopener">同意并继续 →</a>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-left">
+      <img src="assets/school.png" alt="">
+      <span>青岛西海岸新区胶南第一高级中学 · 九天无人机社团</span>
+    </div>
+    <div class="foot-right"><a href="admin.html" style="color:inherit;opacity:.65">管理员入口</a></div>
+  </div>
+</footer>
+
+<script src="agreement.js?v=20261128h"></script>
 <script>
-  setTimeout(function () { location.replace('https://v.wjx.cn/vm/OVliDAk.aspx'); }, 900);
+(function () {
+  const list = document.getElementById('list');
+  const chk = document.getElementById('agreeChk');
+  const go = document.getElementById('go');
+  const items = (window.CLUB && window.CLUB.agreement) || [];
+
+  items.forEach(function (t) {
+    const li = document.createElement('li');
+    li.innerHTML = t;
+    list.appendChild(li);
+  });
+  if (window.CLUB && window.CLUB.formUrl) go.href = window.CLUB.formUrl;
+
+  chk.addEventListener('change', function () {
+    go.classList.toggle('disabled', !chk.checked);
+  });
+})();
 </script>
 </body>
 </html>
