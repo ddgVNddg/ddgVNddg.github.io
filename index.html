@@ -109,11 +109,13 @@
     <div class="sec-head reveal">
       <div class="k">Gallery</div>
       <h2>作品墙</h2>
-      <p>社团成员用无人机拍下的胶南一中 · 共 <span id="gcount">117</span> 张，点开可看大图</p>
+      <p>航拍 + 现场记录 · 共 <span id="gcount">145</span> 张，点开可看大图</p>
     </div>
   </div>
   <div class="wall" id="wall"></div>
-  <div class="wall-more" id="wall-more"></div>
+  <div class="wall-more">
+    <button id="more" class="more-btn">查看更多</button>
+  </div>
 </section>
 
 <div class="lb" id="lb">
@@ -253,25 +255,102 @@
   (function () {
     const data = window.GALLERY || [];
     const wall = document.getElementById('wall');
-    const pad = (n) => String(n).padStart(4, '0');
+    const moreBtn = document.getElementById('more');
     const gcount = document.getElementById('gcount');
+    const pad = (n) => String(n).padStart(4, '0');
     if (gcount) gcount.textContent = data.length;
 
-    const frag = document.createDocumentFragment();
-    data.forEach((d, idx) => {
+    const colsCount = () => {
+      const w = window.innerWidth;
+      if (w < 600) return 2;
+      if (w < 900) return 3;
+      if (w < 1200) return 4;
+      return 6;
+    };
+    const batchSize = () => (window.innerWidth < 700 ? 18 : 36);
+
+    let cols = [];      // [{el, h}]
+    let shown = 0;
+
+    const tileIO = new IntersectionObserver((es) => {
+      es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('on'); tileIO.unobserve(e.target); }
+      });
+    }, { threshold: 0.05, rootMargin: '0px 0px -5% 0px' });
+
+    function buildColumns() {
+      wall.innerHTML = '';
+      cols = [];
+      const n = colsCount();
+      for (let i = 0; i < n; i++) {
+        const c = document.createElement('div');
+        c.className = 'col';
+        wall.appendChild(c);
+        cols.push({ el: c, h: 0 });
+      }
+    }
+
+    function makeTile(d, k) {
       const fig = document.createElement('figure');
       fig.className = 'tile';
-      fig.dataset.i = idx;
+      fig.dataset.k = k;
+      fig.style.transitionDelay = (k % 6) * 45 + 'ms';
       const img = document.createElement('img');
       img.src = 'assets/gallery/t/' + pad(d.i) + '.jpg';
-      img.width = d.w; img.height = d.h;
+      img.width = d.w;
+      img.height = d.h;
       img.loading = 'lazy';
       img.decoding = 'async';
-      img.alt = '航拍作品 ' + (idx + 1);
+      img.alt = '作品 ' + (k + 1);
       fig.appendChild(img);
-      frag.appendChild(fig);
+      return fig;
+    }
+
+    function paint(from, to) {
+      for (let k = from; k < to; k++) {
+        const d = data[k];
+        let min = 0;
+        for (let c = 1; c < cols.length; c++) if (cols[c].h < cols[min].h) min = c;
+        const fig = makeTile(d, k);
+        cols[min].el.appendChild(fig);
+        cols[min].h += d.h / d.w;
+        tileIO.observe(fig);
+      }
+    }
+
+    function updateBtn() {
+      if (!moreBtn) return;
+      const left = data.length - shown;
+      if (left > 0) { moreBtn.style.display = ''; moreBtn.textContent = '查看更多（还有 ' + left + ' 张）'; }
+      else moreBtn.style.display = 'none';
+    }
+
+    function addBatch() {
+      const end = Math.min(shown + batchSize(), data.length);
+      paint(shown, end);
+      shown = end;
+      updateBtn();
+    }
+
+    buildColumns();
+    addBatch();
+    if (moreBtn) moreBtn.addEventListener('click', addBatch);
+
+    /* 列数变化时重排 */
+    let lastCols = colsCount();
+    let rt;
+    window.addEventListener('resize', () => {
+      clearTimeout(rt);
+      rt = setTimeout(() => {
+        const n = colsCount();
+        if (n !== lastCols) {
+          lastCols = n;
+          buildColumns();
+          paint(0, shown);
+          wall.querySelectorAll('.tile').forEach((t) => t.classList.add('on'));
+        }
+      }, 220);
     });
-    wall.appendChild(frag);
 
     /* 灯箱 */
     const lb = document.getElementById('lb');
@@ -281,7 +360,7 @@
 
     function show(i) {
       cur = (i + data.length) % data.length;
-      lbImg.src = 'assets/gallery/m/' + pad(cur) + '.jpg';
+      lbImg.src = 'assets/gallery/m/' + pad(data[cur].i) + '.jpg';
       lbCount.textContent = (cur + 1) + ' / ' + data.length;
     }
     function openLb(i) { show(i); lb.classList.add('on'); document.body.style.overflow = 'hidden'; }
@@ -289,7 +368,7 @@
 
     wall.addEventListener('click', (e) => {
       const fig = e.target.closest('.tile');
-      if (fig) openLb(Number(fig.dataset.i));
+      if (fig) openLb(Number(fig.dataset.k));
     });
     lb.querySelector('.lb-close').addEventListener('click', closeLb);
     lb.querySelector('.lb-prev').addEventListener('click', () => show(cur - 1));
