@@ -150,6 +150,12 @@ section{padding:84px 0}
   transition:opacity .75s cubic-bezier(.2,.7,.3,1), transform .75s cubic-bezier(.2,.7,.3,1);
 }
 .tile.on{opacity:1;transform:none}
+.tile-num{
+  position:absolute;left:5px;bottom:4px;z-index:2;
+  font-family:"Bahnschrift","Segoe UI",sans-serif;font-size:11px;line-height:1;
+  color:#fff;background:rgba(8,20,30,.55);border-radius:3px;padding:3px 5px;
+  pointer-events:none;letter-spacing:.3px;
+}
 .tile img{
   width:100%;height:auto;display:block;
   transition:transform .6s cubic-bezier(.2,.7,.3,1), filter .6s;
