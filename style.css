@@ -140,18 +140,30 @@ section{padding:84px 0}
 .gallery{background:#fff;padding:84px 0 0}
 .gallery .sec-head{margin-bottom:36px}
 .wall{
-  column-count:6;column-gap:6px;padding:0 6px;
+  display:flex;gap:6px;padding:0 6px;align-items:flex-start;
 }
+.col{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0}
 .tile{
-  margin:0 0 6px;break-inside:avoid;border-radius:5px;overflow:hidden;
+  margin:0;border-radius:5px;overflow:hidden;
   background:#E9F2F7;cursor:zoom-in;position:relative;line-height:0;
+  opacity:0;transform:translateY(16px) scale(.985);
+  transition:opacity .75s cubic-bezier(.2,.7,.3,1), transform .75s cubic-bezier(.2,.7,.3,1);
 }
+.tile.on{opacity:1;transform:none}
 .tile img{
   width:100%;height:auto;display:block;
-  transition:transform .5s cubic-bezier(.2,.7,.3,1), filter .5s;
+  transition:transform .6s cubic-bezier(.2,.7,.3,1), filter .6s;
 }
 .tile:hover img{transform:scale(1.06);filter:brightness(1.06)}
-.wall-more{text-align:center;padding:26px 0 0;font-size:13px;color:var(--muted)}
+.wall-more{text-align:center;padding:34px 0 10px}
+.more-btn{
+  font-family:inherit;font-size:14.5px;font-weight:700;color:var(--teal);
+  background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:12px 34px;cursor:pointer;letter-spacing:.5px;
+  transition:all .22s;
+}
+.more-btn:hover{border-color:var(--teal);background:var(--tint);transform:translateY(-1px)}
+.more-btn:active{transform:translateY(0)}
 
 /* ---------- lightbox ---------- */
 .lb{
@@ -171,9 +183,8 @@ section{padding:84px 0}
 .lb-next{right:18px;top:50%;transform:translateY(-50%);font-size:28px}
 .lb-count{position:absolute;bottom:20px;left:0;right:0;text-align:center;color:rgba(255,255,255,.7);font-size:13px;letter-spacing:1px}
 
-@media (max-width:1200px){ .wall{column-count:4} }
-@media (max-width:900px){ .wall{column-count:3} }
-@media (max-width:600px){ .wall{column-count:2;column-gap:4px;padding:0 4px} .tile{margin-bottom:4px;border-radius:4px}
+@media (max-width:1200px){ }
+@media (max-width:600px){ .wall{gap:4px;padding:0 4px} .col{gap:4px} .tile{border-radius:4px}
   .lb-prev{left:8px}.lb-next{right:8px} }
 
 /* ---------- activity ---------- */
