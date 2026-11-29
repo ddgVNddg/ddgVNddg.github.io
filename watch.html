@@ -17,10 +17,18 @@
   }
   #cv{display:block;width:100%;height:100%}
   .sr{position:absolute;left:-9999px}
+
+  .sw{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);
+    font-size:11px;letter-spacing:1px;color:#7EC8E8;text-decoration:none;
+    padding:6px 14px;border-radius:999px;border:1px solid rgba(120,200,235,.35);
+    background:rgba(10,40,56,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+  body.swon .sw{opacity:1;pointer-events:auto}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<a id="sw" class="sw" href="watch-music.html">音游 ▸</a>
+
 <div class="sr">九天无人机社团 · 手表版穿越机</div>
 
 <script>
@@ -203,7 +211,7 @@
 
     /* HUD：分数放在安全区内、表盘上方 */
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (state === PLAY || state === READY) {
+    if (state === PLAY) {
       ctx.fillStyle = 'rgba(150,215,240,.78)';
       ctx.font = '500 ' + Math.round(D * .038) + 'px "Microsoft YaHei", sans-serif';
       ctx.fillText('最高 ' + Math.max(best(), score), cx, cy - D * .41);
@@ -247,6 +255,8 @@
       ctx.font = '700 ' + Math.round(D * .050) + 'px "Microsoft YaHei", sans-serif';
       ctx.fillText('点一下重来', cx, cy + D * .19);
     }
+
+    document.body.classList.toggle('swon', state === READY);
 
     if (shake > .2) {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
