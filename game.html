@@ -308,6 +308,7 @@ const Sfx = (function () {
   const GRAV = 1650, LIFT = 2950, VMAX = 720;
   let d, gates, rings, parts, clouds, spd, score, gateCount, shake, nextGate, lastT = 0;
   let holding = false;
+  let scrollT = 0;
   const isTouch = (window.matchMedia && window.matchMedia('(hover:none)').matches) ||
                   ('ontouchstart' in window && window.innerWidth < 900);
 
@@ -326,7 +327,7 @@ const Sfx = (function () {
     clouds = [];
     for (let i = 0; i < 6; i++) clouds.push({ x: Math.random() * W, y: Math.random() * H * 0.8,
       s: 0.5 + Math.random() * 0.9, a: 0.05 + Math.random() * 0.08 });
-    spd = Math.max(210, W * 0.32); score = 0; gateCount = 0; shake = 0; nextGate = 0;
+    spd = Math.max(210, W * 0.32); score = 0; gateCount = 0; shake = 0; nextGate = 0; scrollT = 0;
     hud();
   }
 
@@ -360,6 +361,7 @@ const Sfx = (function () {
     clouds.forEach(c => { c.x -= spd * 0.12 * dt * c.s; if (c.x < -140) { c.x = W + 140; c.y = Math.random() * H * 0.85; } });
     if (state !== PLAY) return;
 
+    scrollT += spd * 0.5 * dt;
     const acc = d.thrust ? -LIFT : GRAV;
     d.vy = Math.max(-VMAX, Math.min(VMAX, d.vy + acc * dt));
     d.y += d.vy * dt;
@@ -426,7 +428,7 @@ const Sfx = (function () {
     ctx.fillStyle = '#D6E9F3'; ctx.fillRect(0, H * 0.86, W, H * 0.14);
     ctx.fillStyle = '#C3DCEA';
     const bw = Math.max(34, W * 0.075), bg = 14;
-    const off = (performance.now() / 1000 * spd * 0.5) % (bw + bg);
+    const off = scrollT % (bw + bg);
     for (let x = -off; x < W + bw; x += bw + bg) {
       const hh = 12 + ((Math.floor((x + off) / (bw + bg)) * 37) % 22);
       ctx.fillRect(x, H * 0.86 - hh, bw, hh);
@@ -522,6 +524,7 @@ const Sfx = (function () {
   }
 
   function start() {
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     reset(); state = PLAY; lastT = 0;
     document.getElementById('sStart').classList.remove('on');
     document.getElementById('sOver').classList.remove('on');
@@ -534,6 +537,7 @@ const Sfx = (function () {
   function over() {
     if (state !== PLAY) return;
     state = OVER; shake = 14; Sfx.noise(.2, 800);
+    holding = false; if (d) d.thrust = false;
     document.body.classList.remove('playing');
     burst(d.x, d.y, 24, '46,134,184');
     document.getElementById('sFinal').textContent = score;
@@ -548,8 +552,8 @@ const Sfx = (function () {
   /* 输入 */
   function press() {
     holding = true;
-    if (state === READY) start();
-    else if (state === PLAY) { d.thrust = true; puff(d.x - d.r, d.y, 2); }
+    if (state === READY || state === OVER) { start(); return; }
+    if (state === PLAY) { d.thrust = true; puff(d.x - d.r, d.y, 2); }
   }
   function release() { holding = false; if (state === PLAY && d) d.thrust = false; }
 
@@ -586,8 +590,13 @@ const Sfx = (function () {
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
   window.addEventListener('keydown', e => {
-    if (e.target.tagName === 'INPUT') return;
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') { e.preventDefault(); press(); }
+    if (e.target && e.target.tagName === 'INPUT') {
+      if (e.code === 'Escape') e.target.blur();
+      return;
+    }
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
+      e.preventDefault(); press();
+    }
   });
   window.addEventListener('keyup', e => {
     if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') release();
