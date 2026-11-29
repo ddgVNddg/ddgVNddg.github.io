@@ -53,6 +53,9 @@
   let perfect = 0, good = 0, bad = 0, miss = 0;
   let judgedTotal = 0;
   let rings = [];                /* 判定特效 */
+  let comboPop = 0;              /* 连击数字弹跳 */
+  let floaters = [];             /* 飘字奖励 */
+  let flashRing = 0;             /* 里程碑闪光 */
   let beatPulse = 0, lastBeat = -1;
   let endTimer = 0, endInfo = null;
   let lastT = 0, raf = 0;
@@ -195,6 +198,7 @@
     score = 0; combo = 0; maxCombo = 0;
     perfect = good = bad = miss = 0; judgedTotal = 0;
     rings = []; beatPulse = 0; lastBeat = -1;
+    comboPop = 0; floaters = []; flashRing = 0;
     stepIndex = 0;
     songStart = AC.currentTime + 1.6;      /* 1.6 秒准备 */
     state = PLAY;
@@ -221,8 +225,28 @@
     else if (bestErr <= 0.130) { kind = 1; good++; score += 60; }
     else { kind = 0; bad++; score += 20; }
 
-    if (kind > 0) { combo++; if (combo > maxCombo) maxCombo = combo; }
-    else { combo = 0; }
+    if (kind > 0) {
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      comboPop = 1;
+
+      /* 每 10 连击给一次奖励，连击越高奖励越大 */
+      if (combo % 10 === 0) {
+        const mult = Math.min(5, 1 + Math.floor(combo / 40));   /* 1~5 倍 */
+        const bonus = combo * 10 * mult;
+        score += bonus;
+        floaters.push({ txt: combo + ' 连击', bonus: bonus, age: 0, life: 1.35, y: 0 });
+        flashRing = 1;
+        tone(AC.currentTime, 1480, .12, 'triangle', .10);
+        tone(AC.currentTime + .07, 1980, .14, 'sine', .07);
+      }
+    } else {
+      if (combo >= 10) {
+        floaters.push({ txt: '连击中断', bonus: 0, age: 0, life: 1.0, y: 0, bad: true });
+      }
+      combo = 0;
+      comboPop = 0;
+    }
 
     judgedTotal++;
     rings.push({ r: R * 0.42, age: 0, life: 0.45, kind: kind });
@@ -291,6 +315,12 @@
       if (p.age > p.life) fx.splice(i, 1);
     }
     for (let i = rings.length - 1; i >= 0; i--) { rings[i].age += dt; if (rings[i].age > rings[i].life) rings.splice(i, 1); }
+    for (let i = floaters.length - 1; i >= 0; i--) {
+      floaters[i].age += dt;
+      if (floaters[i].age > floaters[i].life) floaters.splice(i, 1);
+    }
+    comboPop *= Math.pow(0.02, dt);
+    if (flashRing > 0) flashRing = Math.max(0, flashRing - dt * 2.2);
 
     /* 结束 */
     const last = notes.length ? notes[notes.length - 1].t : 0;
@@ -375,12 +405,73 @@
 
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (state === PLAY) {
+      /* 里程碑闪光 */
+      if (flashRing > 0) {
+        ctx.save();
+        ctx.globalAlpha = flashRing * 0.5;
+        ctx.strokeStyle = 'rgba(255,224,130,.9)';
+        ctx.lineWidth = Math.max(2, D * .02) * flashRing;
+        ctx.beginPath(); ctx.arc(cx, cy, R * .42 + (1 - flashRing) * D * .10, 0, 6.283); ctx.stroke();
+        ctx.restore();
+      }
+
       ctx.fillStyle = 'rgba(150,215,240,.75)';
       ctx.font = '500 ' + Math.round(D * .034) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText('连击', cx, cy - D * .075);
-      ctx.fillStyle = combo > 0 ? '#EAF9FF' : 'rgba(180,220,235,.45)';
+      ctx.fillText('连击', cx, cy - D * .085);
+
+      /* 连击数字：命中时弹一下，连击越高颜色越热 */
+      const pop = 1 + comboPop * 0.55;
+      const heat = Math.min(1, combo / 40);
+      ctx.save();
+      ctx.translate(cx, cy + D * .01);
+      ctx.scale(pop, pop);
+      if (combo > 0) {
+        const c1 = 234 + (255 - 234) * heat;
+        const c2 = 249 - (249 - 200) * heat;
+        ctx.fillStyle = 'rgb(' + Math.round(c1) + ',' + Math.round(c2) + ',255)';
+        ctx.shadowColor = 'rgba(120,220,255,' + (0.4 + heat * 0.5) + ')';
+        ctx.shadowBlur = D * (0.02 + heat * 0.05);
+      } else {
+        ctx.fillStyle = 'rgba(180,220,235,.45)';
+      }
       ctx.font = '700 ' + Math.round(D * .105) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText(String(combo), cx, cy + D * .015);
+      ctx.fillText(String(combo), 0, 0);
+      ctx.restore();
+
+      /* 连击进度环：每 10 连击一圈 */
+      if (combo > 0) {
+        const prog = (combo % 10) / 10;
+        ctx.strokeStyle = 'rgba(255,214,120,.85)';
+        ctx.lineWidth = Math.max(2, D * .008);
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * .315, -Math.PI / 2, -Math.PI / 2 + prog * 6.283);
+        ctx.stroke();
+      }
+
+      /* 飘字奖励 */
+      floaters.forEach(function (f) {
+        const k = f.age / f.life;
+        const a = k < .15 ? k / .15 : (1 - (k - .15) / .85);
+        const y = cy - D * .18 - k * D * .10;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, a);
+        const sc = 1 + (1 - Math.min(1, k * 4)) * 0.35;
+        ctx.translate(cx, y); ctx.scale(sc, sc);
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        if (f.bad) {
+          ctx.fillStyle = 'rgba(255,150,150,.95)';
+          ctx.font = '700 ' + Math.round(D * .042) + 'px "Microsoft YaHei", sans-serif';
+          ctx.fillText(f.txt, 0, 0);
+        } else {
+          ctx.fillStyle = 'rgba(255,224,130,.98)';
+          ctx.font = '700 ' + Math.round(D * .048) + 'px "Microsoft YaHei", sans-serif';
+          ctx.fillText(f.txt, 0, 0);
+          ctx.fillStyle = 'rgba(190,250,255,.95)';
+          ctx.font = '700 ' + Math.round(D * .040) + 'px "Microsoft YaHei", sans-serif';
+          ctx.fillText('+' + f.bonus, 0, D * .055);
+        }
+        ctx.restore();
+      });
 
       ctx.fillStyle = 'rgba(150,215,240,.70)';
       ctx.font = '500 ' + Math.round(D * .032) + 'px "Microsoft YaHei", sans-serif';
