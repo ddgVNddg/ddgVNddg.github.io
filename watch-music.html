@@ -475,7 +475,23 @@
 
       ctx.fillStyle = 'rgba(150,215,240,.70)';
       ctx.font = '500 ' + Math.round(D * .032) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText(score + ' 分', cx, cy + D * .34);
+      ctx.fillText(score + ' 分', cx, cy + D * .30);
+
+      /* 结束按钮 */
+      const qw = D * .22, qh = D * .075, qx = cx, qy = cy + D * .415;
+      ctx.save();
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(qx - qw / 2, qy - qh / 2, qw, qh, qh / 2);
+      else ctx.rect(qx - qw / 2, qy - qh / 2, qw, qh);
+      ctx.fillStyle = 'rgba(10,40,56,.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(150,225,255,.5)';
+      ctx.lineWidth = Math.max(1.2, D * .004);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(210,244,255,.92)';
+      ctx.font = '700 ' + Math.round(D * .034) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText('结束', qx, qy + 1);
+      ctx.restore();
     }
 
     if (state === READY) {
@@ -527,14 +543,27 @@
 
   /* ---------------- 输入 ---------------- */
   function press(e) {
-    if (e) e.preventDefault();
+    if (e && e.preventDefault) e.preventDefault();
+
     if (state === READY || state === END) { start(); return; }
+
+    /* 结束按钮优先判定 */
+    if (e && e.clientX !== undefined) {
+      const rc = cv.getBoundingClientRect();
+      const px = e.clientX - rc.left, py = e.clientY - rc.top;
+      const qw = D * .22, qh = D * .075;
+      if (Math.abs(px - cx) <= qw / 2 + 10 && Math.abs(py - (cy + D * .415)) <= qh / 2 + 10) {
+        finish();
+        return;
+      }
+    }
     judgeTap();
   }
 
   cv.addEventListener('pointerdown', press);
   cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
   window.addEventListener('keydown', e => {
+    if (e.code === 'Escape' && state === PLAY) { e.preventDefault(); finish(); return; }
     if (e.code === 'Space' || e.code === 'Enter') { e.preventDefault(); press(); }
   });
   document.addEventListener('contextmenu', e => e.preventDefault());
