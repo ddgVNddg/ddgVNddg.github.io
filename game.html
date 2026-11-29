@@ -148,7 +148,7 @@
           <h2>九天穿越机</h2>
           <p>按住屏幕向上推，松手往下掉。<br>穿过光门 +1，吃到金圈 +3。</p>
           <button class="gbtn" id="sGo">起飞</button>
-          <div class="keys">手机：按住屏幕　·　电脑：<kbd>空格</kbd> / <kbd>↑</kbd> / 按住鼠标</div>
+          <div class="keys">手机：按住右下角「推」　·　电脑：<kbd>空格</kbd> / <kbd>↑</kbd> / 按住鼠标</div>
         </div>
       </div>
 
@@ -305,9 +305,11 @@ const Sfx = (function () {
   let W = 0, H = 0, DPR = 1, running = false, raf = 0;
   const READY = 0, PLAY = 1, OVER = 2;
   let state = READY;
-  const GRAV = 2100, LIFT = 3600, VMAX = 800;
+  const GRAV = 1650, LIFT = 2950, VMAX = 720;
   let d, gates, rings, parts, clouds, spd, score, gateCount, shake, nextGate, lastT = 0;
   let holding = false;
+  const isTouch = (window.matchMedia && window.matchMedia('(hover:none)').matches) ||
+                  ('ontouchstart' in window && window.innerWidth < 900);
 
   function resize() {
     const r = stage.getBoundingClientRect();
@@ -481,6 +483,28 @@ const Sfx = (function () {
       ctx.restore();
     }
 
+    /* 触屏推力按钮（画在 canvas 上，位置绝对可靠） */
+    if (isTouch && state === PLAY) {
+      const br = 38, bx = W - br - 16, by = H - br - 16;
+      const on = !!(d && d.thrust);
+      const rg = ctx.createRadialGradient(bx, by - br * .35, br * .1, bx, by, br);
+      if (on) {
+        rg.addColorStop(0, 'rgba(200,252,255,.98)');
+        rg.addColorStop(1, 'rgba(46,134,184,.95)');
+      } else {
+        rg.addColorStop(0, 'rgba(70,160,210,.9)');
+        rg.addColorStop(1, 'rgba(14,58,82,.9)');
+      }
+      ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.283);
+      ctx.fillStyle = rg; ctx.fill();
+      ctx.strokeStyle = on ? 'rgba(255,255,255,.95)' : 'rgba(170,240,255,.6)';
+      ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = on ? '#04141C' : '#EAF9FF';
+      ctx.font = 'italic 800 20px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('推', bx, by + 1);
+    }
+
     if (shake > .2) {
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
@@ -503,12 +527,14 @@ const Sfx = (function () {
     document.getElementById('sOver').classList.remove('on');
     document.getElementById('sSave').classList.remove('on');
     if (holding) d.thrust = true;
+    document.body.classList.add('playing');
     Sfx.tone(520, .08, 'sine', .04);
   }
 
   function over() {
     if (state !== PLAY) return;
     state = OVER; shake = 14; Sfx.noise(.2, 800);
+    document.body.classList.remove('playing');
     burst(d.x, d.y, 24, '46,134,184');
     document.getElementById('sFinal').textContent = score;
     document.getElementById('sFinalGate').textContent = gateCount;
@@ -528,10 +554,35 @@ const Sfx = (function () {
   function release() { holding = false; if (state === PLAY && d) d.thrust = false; }
 
   stage.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+  const btnPos = { get x() { return W - 38 - 16; }, get y() { return H - 38 - 16; }, r: 38 };
+
+  function hitBtn(px, py) {
+    const dx = px - btnPos.x, dy = py - btnPos.y;
+    return dx * dx + dy * dy <= (btnPos.r * 1.18) * (btnPos.r * 1.18);
+  }
+
   stage.addEventListener('pointerdown', e => {
     if (e.target.closest('.overlay') || e.target.closest('.pill')) return;
-    e.preventDefault(); press();
+    e.preventDefault();
+    const rc = cv.getBoundingClientRect();
+    const px = e.clientX - rc.left, py = e.clientY - rc.top;
+
+    if (state === READY || state === OVER) { start(); return; }
+
+    if (isTouch) {
+      /* 触屏：优先按钮，按在别处也仍然可以推（保险起见，避免按钮失效就没法玩） */
+      holding = true;
+      if (d) d.thrust = true;
+      if (hitBtn(px, py) && typeof Sfx !== 'undefined') Sfx.tone(700, .04, 'sine', .02);
+      return;
+    }
+    press();
   });
+
+  cv.addEventListener('pointerup', function () {
+    if (isTouch && d) { d.thrust = false; holding = false; }
+  });
+
   window.addEventListener('pointerup', release);
   window.addEventListener('pointercancel', release);
   window.addEventListener('keydown', e => {
