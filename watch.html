@@ -37,6 +37,7 @@
   const cv = document.getElementById('cv');
   const ctx = cv.getContext('2d');
   let W = 0, H = 0, D = 0, DPR = 1;
+  let btnY = 0, btnR = 0;
   let cx = 0, cy = 0, half = 0;      /* 内接方形的中心与半边长 */
 
   const BEST_KEY = 'nhuavc_watch_best';
@@ -62,13 +63,26 @@
     D = Math.min(W, H);
     cx = W / 2; cy = H / 2;
     /* 圆形表盘的安全区：内接正方形边长 = 直径 × sin45° ≈ 0.707D，再留一点边 */
-    half = D * 0.30;
-    if (state !== PLAY) reset();
+    half = D * 0.255;
+    btnY = cy + D * 0.335;
+    btnR = D * 0.105;
+    if (state !== PLAY) {
+      reset();
+    } else if (d) {
+      /* 游戏中尺寸变化：把机身和门缝重新夹进新场地，避免错位撞死 */
+      const top = cy - half, bottom = cy + half;
+      d.x = cx - half * 0.55;
+      d.y = Math.max(top + d.r, Math.min(bottom - d.r, d.y));
+      gates.forEach(function (g) {
+        g.gapH = Math.min(g.gapH, Math.max(20, bottom - top - d.r * 2));
+        g.gapY = Math.max(top + 2, Math.min(bottom - g.gapH - 2, g.gapY));
+      });
+    }
   }
 
   function reset() {
     const r = D * 0.045;
-    d = { x: cx - half * 0.55, y: cy, vy: 0, r: r, rot: 0, thrust: false };
+    d = { x: cx - half * 0.55, y: cy, vy: 0, r: r, rot: 0, thrust: false, power: 0 };
     gates = []; parts = [];
     spd = D * 0.46;
     score = 0; gateCount = 0; shake = 0;
@@ -79,7 +93,9 @@
     const gapH = Math.max(D * 0.20, half * 0.62 - gateCount * 2);
     const top = cy - half, bottom = cy + half;
     const gapY = top + gapH * 0.35 + Math.random() * Math.max(1, (bottom - top) - gapH * 1.7);
-    gates.push({ x: cx + half + 40, gapY: gapY, gapH: gapH, passed: false });
+    const _last = gates[gates.length - 1];
+    const _x = _last ? Math.max(_last.x + D * 0.62, cx + half + 40) : cx + half + 40;
+    gates.push({ x: _x, gapY: gapY, gapH: gapH, passed: false });
   }
 
   function puff(n) {
@@ -106,8 +122,9 @@
     }
     if (state !== PLAY) return;
 
-    const GRAV = D * 3.6, LIFT = D * 6.4, VMAX = D * 1.5;
-    d.vy = Math.max(-VMAX, Math.min(VMAX, d.vy + (d.thrust ? -LIFT : GRAV) * dt));
+    const GRAV = D * 1.9, LIFT = D * 3.4, VMAX = D * 1.05;
+    d.power += ((d.thrust ? 1 : 0) - d.power) * Math.min(1, dt * 9);
+    d.vy = Math.max(-VMAX, Math.min(VMAX, d.vy + (GRAV - LIFT * d.power) * dt));
     d.y += d.vy * dt;
     d.rot = Math.max(-.3, Math.min(.45, d.vy / (D * 2.6)));
 
@@ -119,7 +136,7 @@
     spd += D * 0.02 * dt;
 
     const lastG = gates[gates.length - 1];
-    if (!lastG || lastG.x < cx + half - 30) spawn();
+    if (!lastG || lastG.x < cx + half - D * 0.14) spawn();
 
     for (let i = gates.length - 1; i >= 0; i--) {
       const g = gates[i];
@@ -212,15 +229,35 @@
     /* HUD：分数放在安全区内、表盘上方 */
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     if (state === PLAY) {
-      ctx.fillStyle = 'rgba(150,215,240,.78)';
-      ctx.font = '500 ' + Math.round(D * .038) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText('最高 ' + Math.max(best(), score), cx, cy - D * .41);
+      ctx.fillStyle = 'rgba(150,215,240,.75)';
+      ctx.font = '500 ' + Math.round(D * .034) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText('最高 ' + Math.max(best(), score), cx, cy - D * .405);
       ctx.fillStyle = '#EAF9FF';
-      ctx.font = '700 ' + Math.round(D * .090) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText(String(score), cx, cy + D * .37);
-      ctx.fillStyle = 'rgba(150,215,240,.6)';
-      ctx.font = '500 ' + Math.round(D * .030) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText('分', cx, cy + D * .435);
+      ctx.font = '700 ' + Math.round(D * .075) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText(String(score) + ' 分', cx, cy - D * .335);
+
+      /* 推力按钮 */
+      const on = !!d.thrust;
+      const br = btnR * (on ? .96 : 1);
+      ctx.beginPath(); ctx.arc(cx, btnY, br, 0, 6.283);
+      const bg = ctx.createRadialGradient(cx, btnY - br * .35, br * .1, cx, btnY, br);
+      if (on) {
+        bg.addColorStop(0, 'rgba(160,240,255,.95)');
+        bg.addColorStop(1, 'rgba(46,134,184,.85)');
+      } else {
+        bg.addColorStop(0, 'rgba(40,110,150,.55)');
+        bg.addColorStop(1, 'rgba(16,56,78,.65)');
+      }
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.strokeStyle = on ? 'rgba(220,250,255,.95)' : 'rgba(120,200,235,.55)';
+      ctx.lineWidth = Math.max(2, D * .008); ctx.stroke();
+
+      ctx.fillStyle = on ? '#04141C' : 'rgba(200,240,255,.9)';
+      ctx.font = '700 ' + Math.round(D * .046) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText('推', cx, btnY + 1);
+      ctx.font = '500 ' + Math.round(D * .026) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillStyle = 'rgba(160,215,240,.6)';
+      ctx.fillText('按住', cx, btnY + br + D * .035);
     }
 
     /* 开局 / 结束 */
@@ -232,8 +269,8 @@
       ctx.fillText('九天穿越机', cx, cy - D * .06);
       ctx.font = '500 ' + Math.round(D * .045) + 'px "Microsoft YaHei", sans-serif';
       ctx.fillStyle = 'rgba(170,225,245,.9)';
-      ctx.fillText('按住 → 上升', cx, cy + D * .03);
-      ctx.fillText('松手 → 下落', cx, cy + D * .09);
+      ctx.fillText('按住底部按钮 → 上升', cx, cy + D * .03);
+      ctx.fillText('松手 → 下落', cx, cy + D * .095);
       ctx.fillStyle = 'rgba(190,240,255,' + (0.55 + 0.4 * Math.sin(performance.now() / 320)) + ')';
       ctx.font = '700 ' + Math.round(D * .052) + 'px "Microsoft YaHei", sans-serif';
       ctx.fillText('点一下开始', cx, cy + D * .20);
@@ -287,14 +324,24 @@
     d.thrust = false;
   }
 
-  function press() {
+  function inButton(x, y) {
+    const dx = x - cx, dy = y - btnY;
+    return dx * dx + dy * dy <= (btnR * 1.25) * (btnR * 1.25);
+  }
+
+  function press(px, py) {
     holding = true;
     if (state === READY || state === OVER) { start(); return; }
-    d.thrust = true;
+    /* 只有按住按钮才给推力，点其他地方无效 */
+    if (inButton(px, py)) d.thrust = true;
   }
   function release() { holding = false; if (d) d.thrust = false; }
 
-  cv.addEventListener('pointerdown', e => { e.preventDefault(); press(); });
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    const r = cv.getBoundingClientRect();
+    press(e.clientX - r.left, e.clientY - r.top);
+  });
   window.addEventListener('pointerup', e => { e.preventDefault(); release(); });
   window.addEventListener('pointercancel', release);
   cv.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
