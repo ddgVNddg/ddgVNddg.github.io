@@ -356,3 +356,18 @@ footer{border-top:1px solid var(--line);padding:34px 0;background:#fff}
 @media (max-width:600px){
   .join-secondary{display:block;margin:12px 0 0;text-align:center}
 }
+
+/* 小游戏入口按钮 */
+.btn.play{
+  background:linear-gradient(135deg,#2E86B8,#17618C);color:#fff;
+  box-shadow:0 10px 24px rgba(46,134,184,.35);
+}
+.btn.play:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(46,134,184,.45)}
+
+/* 导航项变多后的自适应（加入小游戏入口） */
+.nav nav a{white-space:nowrap}
+@media (max-width:1180px){ .nav nav{gap:20px;font-size:14px} }
+@media (max-width:900px){
+  .nav nav{gap:16px;font-size:13.5px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none}
+  .nav nav::-webkit-scrollbar{display:none}
+}
