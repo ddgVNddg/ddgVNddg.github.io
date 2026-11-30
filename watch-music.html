@@ -39,8 +39,8 @@
   /* ================= 曲目 ================= */
   const TRACKS = [
     {
-      id: 'dawn', name: '晨光', bpm: 92, mood: 'calm',
-      /* 大调、柔和、慢 */
+      id: 'dawn', name: '晨光', tag: '日常', bpm: 92, mood: 'calm',
+      bg: { a: '#081E2A', b: '#123A4E', accent: '#FFE6B0', glow: 'rgba(255,214,128,.10)', part: 'dust' },
       bass: [55.00, 55.00, 65.41, 49.00],
       scale: [220.00, 246.94, 277.18, 329.63, 369.99],
       kickAt: [0, 8], snareAt: [4, 12], hatAt: [2, 6, 10, 14], arpAt: [6, 14],
@@ -48,13 +48,40 @@
       hatVol: 0.05, kickVol: 0.7, snareVol: 0.22
     },
     {
-      id: 'night', name: '夜航', bpm: 116, mood: 'drive',
-      /* 小调、四踩、推进感 */
+      id: 'night', name: '夜航', tag: '电子', bpm: 116, mood: 'drive',
+      bg: { a: '#050A18', b: '#0E2340', accent: '#8FC2FF', glow: 'rgba(90,150,255,.12)', part: 'streak' },
       bass: [65.41, 65.41, 49.00, 55.00],
       scale: [261.63, 293.66, 311.13, 392.00, 440.00],
       kickAt: [0, 4, 8, 12], snareAt: [4, 12], hatAt: [2, 6, 10, 14], arpAt: [3, 11, 15],
       arpType: 'square', arpVol: 0.045, bassType: 'sawtooth', bassVol: 0.15,
       hatVol: 0.06, kickVol: 0.85, snareVol: 0.26
+    },
+    {
+      id: 'sakura', name: '樱落', tag: 'J-POP', bpm: 128, mood: 'pop',
+      bg: { a: '#2A1020', b: '#47203A', accent: '#FFB6D4', glow: 'rgba(255,150,190,.16)', part: 'petal' },
+      bass: [73.42, 73.42, 82.41, 65.41],
+      scale: [293.66, 329.63, 369.99, 415.30, 440.00],
+      kickAt: [0, 6, 8, 14], snareAt: [4, 12], hatAt: [0, 2, 4, 6, 8, 10, 12, 14], arpAt: [2, 7, 10, 15],
+      arpType: 'triangle', arpVol: 0.05, bassType: 'sawtooth', bassVol: 0.13,
+      hatVol: 0.05, kickVol: 0.8, snareVol: 0.28
+    },
+    {
+      id: 'matsuri', name: '祭典', tag: '和风', bpm: 132, mood: 'taiko',
+      bg: { a: '#26100A', b: '#3E1710', accent: '#FFC46B', glow: 'rgba(255,140,90,.16)', part: 'spark' },
+      bass: [73.42, 73.42, 55.00, 61.74],
+      scale: [329.63, 349.23, 392.00, 440.00, 493.88],
+      kickAt: [0, 2, 4, 8, 10, 12], snareAt: [3, 7, 11, 15], hatAt: [1, 5, 9, 13], arpAt: [0, 6, 8, 14],
+      arpType: 'square', arpVol: 0.05, bassType: 'triangle', bassVol: 0.16,
+      hatVol: 0.05, kickVol: 0.9, snareVol: 0.30
+    },
+    {
+      id: 'stardust', name: '星屑', tag: '抒情', bpm: 100, mood: 'ballad',
+      bg: { a: '#070A1C', b: '#141A38', accent: '#C9C6FF', glow: 'rgba(150,140,255,.14)', part: 'star' },
+      bass: [55.00, 65.41, 73.42, 49.00],
+      scale: [261.63, 311.13, 349.23, 392.00, 466.16],
+      kickAt: [0, 8], snareAt: [4, 12], hatAt: [4, 6, 12, 14], arpAt: [2, 8, 10],
+      arpType: 'sine', arpVol: 0.055, bassType: 'sine', bassVol: 0.14,
+      hatVol: 0.04, kickVol: 0.65, snareVol: 0.20
     }
   ];
 
@@ -76,13 +103,113 @@
   let score = 0, combo = 0, maxCombo = 0;
   let perfect = 0, good = 0, ok = 0, miss = 0, judgedTotal = 0;
   let hits = [], floaters = [], ripples = [];
-  let comboPop = 0, beatPulse = 0, lastBeat = -1;
+  let comboPop = 0, beatPulse = 0, lastBeat = -1, judgeText = null;
   let endInfo = null, lastT = 0, raf = 0;
   let pointerDown = false, activeHold = null;
+  let bgParts = [], bgAccent = 'rgba(255,214,128,.1)';
 
   function bestKey() { return 'nhuavc_c2_' + TRACKS[trackIdx].id + '_' + DIFFS[diffIdx].id; }
   function best() { const v = parseInt(localStorage.getItem(bestKey()) || '0', 10); return isNaN(v) ? 0 : v; }
   function setBest(v) { try { localStorage.setItem(bestKey(), String(v)); } catch (e) {} }
+
+  /* ================= 背景粒子 ================= */
+  function initBg(tr) {
+    bgParts = [];
+    const kind = tr.bg.part;
+    const n = kind === 'streak' ? 26 : (kind === 'star' ? 60 : (kind === 'petal' ? 34 : 30));
+    for (let i = 0; i < n; i++) {
+      bgParts.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: D * (0.004 + Math.random() * 0.010),
+        vx: 0, vy: 0, rot: Math.random() * 6.28, vr: (Math.random() - .5) * 2,
+        ph: Math.random() * 6.28, a: 0.25 + Math.random() * 0.55
+      });
+    }
+  }
+
+  function updateBg(dt, tr) {
+    const kind = tr.bg.part;
+    for (let i = 0; i < bgParts.length; i++) {
+      const q = bgParts[i];
+      if (kind === 'petal') {
+        q.y += D * 0.045 * dt * (0.6 + q.r * 40);
+        q.x += Math.sin(performance.now() / 900 + q.ph) * D * 0.02 * dt;
+        q.rot += q.vr * dt;
+        if (q.y > H + 20) { q.y = -20; q.x = Math.random() * W; }
+      } else if (kind === 'spark') {
+        q.y -= D * 0.075 * dt * (0.5 + q.r * 50);
+        q.x += Math.sin(performance.now() / 700 + q.ph) * D * 0.015 * dt;
+        if (q.y < -20) { q.y = H + 20; q.x = Math.random() * W; }
+      } else if (kind === 'streak') {
+        q.x += D * 0.55 * dt;
+        if (q.x > W + 30) { q.x = -30; q.y = Math.random() * H; }
+      } else if (kind === 'star') {
+        /* 闪 */
+      } else {
+        q.y -= D * 0.015 * dt;
+        q.x += Math.sin(performance.now() / 1400 + q.ph) * D * 0.008 * dt;
+        if (q.y < -10) { q.y = H + 10; q.x = Math.random() * W; }
+      }
+    }
+  }
+
+  function drawBg(tr) {
+    /* 渐变底 */
+    const gr = ctx.createLinearGradient(0, 0, 0, H);
+    gr.addColorStop(0, tr.bg.a);
+    gr.addColorStop(0.55, tr.bg.b);
+    gr.addColorStop(1, tr.bg.a);
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+
+    /* 两团色光 */
+    const g1 = ctx.createRadialGradient(cx - D * .16, cy - D * .24, D * .02, cx, cy, D * .95);
+    g1.addColorStop(0, tr.bg.glow);
+    g1.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g1; ctx.fillRect(0, 0, W, H);
+
+    const g2 = ctx.createRadialGradient(cx + D * .30, cy + D * .34, D * .02, cx, cy, D * .80);
+    g2.addColorStop(0, tr.bg.glow);
+    g2.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g2; ctx.fillRect(0, 0, W, H);
+
+    /* 粒子 */
+    const kind = tr.bg.part;
+    for (let i = 0; i < bgParts.length; i++) {
+      const q = bgParts[i];
+      ctx.save();
+      if (kind === 'petal') {
+        ctx.translate(q.x, q.y); ctx.rotate(q.rot);
+        ctx.beginPath();
+        ctx.ellipse(0, 0, q.r * 1.6, q.r * 0.8, 0, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,170,205,' + q.a * 0.55 + ')';
+        ctx.fill();
+      } else if (kind === 'spark') {
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r * 0.6, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,190,110,' + q.a * 0.75 + ')';
+        ctx.fill();
+      } else if (kind === 'streak') {
+        ctx.beginPath();
+        ctx.moveTo(q.x, q.y);
+        ctx.lineTo(q.x - D * 0.07, q.y);
+        ctx.lineWidth = Math.max(1, q.r * 0.7);
+        ctx.strokeStyle = 'rgba(150,200,255,' + q.a * 0.45 + ')';
+        ctx.stroke();
+      } else if (kind === 'star') {
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin(performance.now() / 900 + q.ph));
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r * 0.55, 0, 6.283);
+        ctx.fillStyle = 'rgba(210,215,255,' + (q.a * tw * 0.9) + ')';
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.arc(q.x, q.y, q.r * 0.5, 0, 6.283);
+        ctx.fillStyle = 'rgba(255,235,190,' + q.a * 0.35 + ')';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
 
   /* ================= 尺寸 ================= */
   function resize() {
@@ -94,6 +221,7 @@
     R_TARGET = D * 0.150;
     R_SPAWN = D * 0.450;
     R_EXIT = D * 0.405;
+    initBg(TRACKS[trackIdx]);
   }
 
   /* ================= 谱面 ================= */
@@ -269,6 +397,11 @@
     combo++; if (combo > maxCombo) maxCombo = combo;
     comboPop = 1;
     hits.push({ age: 0, life: 0.45, kind: kind });
+
+    /* 判定文字 */
+    const JLABEL = { 3: 'PERFECT', 2: 'GOOD', 1: 'NORMAL' };
+    const JCOLOR = { 3: '255,214,110', 2: '120,235,255', 1: '176,200,216' };
+    judgeText = { txt: JLABEL[kind], color: JCOLOR[kind], age: 0, life: 0.62, kind: kind };
     tone(AC.currentTime, kind === 3 ? 1320 : kind === 2 ? 990 : 700, 0.07, 'sine', 0.07);
 
     if (cand.hold) { cand.holding = true; activeHold = cand; }
@@ -303,6 +436,7 @@
 
   /* ================= 循环 ================= */
   function step(dt) {
+    updateBg(dt, TRACKS[trackIdx]);
     if (state === PLAY && cur) {
       const tr = cur.tr, df = cur.df;
       const SPB = 60 / tr.bpm, STEP = SPB / 4;
@@ -356,6 +490,7 @@
     for (let i = hits.length - 1; i >= 0; i--) { hits[i].age += dt; if (hits[i].age > hits[i].life) hits.splice(i, 1); }
     for (let i = floaters.length - 1; i >= 0; i--) { floaters[i].age += dt; if (floaters[i].age > floaters[i].life) floaters.splice(i, 1); }
     for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].age += dt; if (ripples[i].age > ripples[i].life) ripples.splice(i, 1); }
+    if (judgeText) { judgeText.age += dt; if (judgeText.age > judgeText.life) judgeText = null; }
   }
 
   /* ================= 绘制工具 ================= */
@@ -379,19 +514,36 @@
 
   /* 难度/曲目按钮的矩形（绘制与点击共用） */
   function menuRects() {
-    const w = D * 0.19, h = D * 0.070, gap = D * 0.018;
-    const ySong = cy - D * 0.015;
-    const yDiff = cy + D * 0.085;
-    const songTotal = TRACKS.length * w + (TRACKS.length - 1) * gap;
-    const diffTotal = DIFFS.length * w + (DIFFS.length - 1) * gap;
-    const song = [], diff = [];
-    for (let i = 0; i < TRACKS.length; i++) {
-      song.push({ x: cx - songTotal / 2 + i * (w + gap), y: ySong - h / 2, w: w, h: h, i: i });
+    const w = D * 0.152, h = D * 0.058, gap = D * 0.014;
+    const row1Y = cy - D * 0.055;
+    const row2Y = cy + D * 0.018;
+    const diffY = cy + D * 0.098;
+
+    const song = [];
+    /* 前三首一行 */
+    const t1 = 3 * w + 2 * gap;
+    for (let i = 0; i < Math.min(3, TRACKS.length); i++) {
+      song.push({ x: cx - t1 / 2 + i * (w + gap), y: row1Y - h / 2, w: w, h: h, i: i });
     }
+    /* 后两首一行 */
+    const rest = TRACKS.length - 3;
+    if (rest > 0) {
+      const t2 = rest * w + (rest - 1) * gap;
+      for (let j = 0; j < rest; j++) {
+        song.push({ x: cx - t2 / 2 + j * (w + gap), y: row2Y - h / 2, w: w, h: h, i: 3 + j });
+      }
+    }
+
+    const t3 = DIFFS.length * w + (DIFFS.length - 1) * gap;
+    const diff = [];
     for (let i = 0; i < DIFFS.length; i++) {
-      diff.push({ x: cx - diffTotal / 2 + i * (w + gap), y: yDiff - h / 2, w: w, h: h, i: i });
+      diff.push({ x: cx - t3 / 2 + i * (w + gap), y: diffY - h / 2, w: w, h: h, i: i });
     }
-    return { song: song, diff: diff, exit: { x: cx - D * 0.11, y: cy + R_EXIT - D * 0.036, w: D * 0.22, h: D * 0.072 } };
+
+    return {
+      song: song, diff: diff,
+      exit: { x: cx - D * 0.11, y: cy + R_EXIT - D * 0.036, w: D * 0.22, h: D * 0.072 }
+    };
   }
 
   function inRect(px, py, r) {
@@ -417,12 +569,12 @@
   /* ================= 绘制 ================= */
   function draw() {
     ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#05121A'; ctx.fillRect(0, 0, W, H);
+    drawBg(TRACKS[trackIdx]);
 
     const g = ctx.createRadialGradient(cx, cy, D * .03, cx, cy, R_SPAWN);
-    g.addColorStop(0, 'rgba(30,120,165,' + (0.38 + beatPulse * 0.24) + ')');
-    g.addColorStop(.62, 'rgba(10,50,72,.40)');
-    g.addColorStop(1, 'rgba(5,18,26,0)');
+    g.addColorStop(0, 'rgba(20,80,110,' + (0.30 + beatPulse * 0.20) + ')');
+    g.addColorStop(.62, 'rgba(6,30,44,.34)');
+    g.addColorStop(1, 'rgba(3,10,16,0)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R_SPAWN, 0, 6.283); ctx.fill();
 
     const df = cur ? cur.df : DIFFS[diffIdx];
@@ -432,16 +584,16 @@
     circle(R_TARGET + (R_SPAWN - R_TARGET) * 0.40, 1, 'rgba(90,170,205,.08)');
     circle(R_TARGET + (R_SPAWN - R_TARGET) * 0.72, 1, 'rgba(90,170,205,.08)');
 
-    /* ---- 判定区：两条虚线 + 淡色环带 ---- */
+    /* ---- 判定区：两条绿色虚线 + 淡绿环带 ---- */
     const zone = (R_SPAWN - R_TARGET) * (df.wO / df.approach);
     const pulse = 1 + beatPulse * 0.05;
-    annulus(R_TARGET + zone, Math.max(1, R_TARGET - zone), 'rgba(255,212,128,.055)');
-    circle(R_TARGET + zone, 1.4, 'rgba(255,212,128,.45)', [D * .012, D * .016]);
-    circle(Math.max(1, R_TARGET - zone), 1.4, 'rgba(255,212,128,.45)', [D * .012, D * .016]);
+    annulus(R_TARGET + zone, Math.max(1, R_TARGET - zone), 'rgba(90,240,150,.055)');
+    circle(R_TARGET + zone, 1.4, 'rgba(90,240,150,.42)', [D * .012, D * .016]);
+    circle(Math.max(1, R_TARGET - zone), 1.4, 'rgba(90,240,150,.42)', [D * .012, D * .016]);
 
-    /* ---- 判定线：暖白色（原来是青色） ---- */
-    circle(R_TARGET * pulse, Math.max(2.6, D * .011), 'rgba(255,246,224,' + (0.80 + beatPulse * 0.2) + ')');
-    circle(R_TARGET * pulse + D * .014, 1, 'rgba(255,246,224,.20)');
+    /* ---- 判定线：绿色 ---- */
+    circle(R_TARGET * pulse, Math.max(2.8, D * .012), 'rgba(80,240,150,' + (0.85 + beatPulse * 0.15) + ')');
+    circle(R_TARGET * pulse + D * .015, 1, 'rgba(120,255,190,.22)');
 
     const t = now();
 
@@ -535,6 +687,24 @@
       pill(m.exit, '结束', false);
     }
 
+    /* 判定文字 */
+    if (judgeText) {
+      const k = judgeText.age / judgeText.life;
+      const a = k < 0.12 ? k / 0.12 : Math.max(0, 1 - (k - 0.12) / 0.88);
+      const sc = 1 + (1 - Math.min(1, k * 5)) * 0.45;
+      ctx.save();
+      ctx.globalAlpha = a;
+      ctx.translate(cx, cy + R_TARGET * 1.55);
+      ctx.scale(sc, sc);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(' + judgeText.color + ',1)';
+      ctx.shadowColor = 'rgba(' + judgeText.color + ',.75)';
+      ctx.shadowBlur = D * 0.03;
+      ctx.font = '800 ' + Math.round(D * .050) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText(judgeText.txt, 0, 0);
+      ctx.restore();
+    }
+
     /* 飘字 */
     floaters.forEach(function (f) {
       const k = f.age / f.life;
@@ -561,28 +731,31 @@
 
     /* ---- 开始页 ---- */
     if (state === READY) {
-      ctx.fillStyle = 'rgba(5,18,26,.80)';
-      ctx.beginPath(); ctx.arc(cx, cy, R_SPAWN, 0, 6.283); ctx.fill();
+      ctx.fillStyle = 'rgba(4,14,22,.72)';
+      ctx.beginPath(); ctx.arc(cx, cy, R_SPAWN * 1.02, 0, 6.283); ctx.fill();
 
-      ctx.fillStyle = '#9FE4FF';
-      ctx.font = '700 ' + Math.round(D * .058) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText('九天节拍', cx, cy - D * .175);
+      ctx.fillStyle = '#BFEFFF';
+      ctx.font = '700 ' + Math.round(D * .052) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText('九天节拍', cx, cy - D * .185);
 
-      ctx.fillStyle = 'rgba(255,236,190,.92)';
-      ctx.font = '500 ' + Math.round(D * .030) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText('环缩到白线时点 · 金环要长按', cx, cy - D * .105);
+      ctx.fillStyle = 'rgba(150,240,200,.95)';
+      ctx.font = '500 ' + Math.round(D * .027) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText('绿线判定 · 金环长按', cx, cy - D * .118);
 
       const m = menuRects();
-      m.song.forEach(function (rc) { pill(rc, TRACKS[rc.i].name, rc.i === trackIdx); });
-      m.diff.forEach(function (rc) { pill(rc, DIFFS[rc.i].name, rc.i === diffIdx, 'rgba(255,214,128,.9)'); });
+      m.song.forEach(function (rc) {
+        const tr = TRACKS[rc.i];
+        pill(rc, tr.name, rc.i === trackIdx, rc.i === trackIdx ? tr.bg.accent : null);
+      });
+      m.diff.forEach(function (rc) { pill(rc, DIFFS[rc.i].name, rc.i === diffIdx, 'rgba(150,240,200,.9)'); });
 
-      ctx.fillStyle = 'rgba(150,205,230,.50)';
-      ctx.font = '500 ' + Math.round(D * .024) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText('最高 ' + best() + ' · BPM ' + TRACKS[trackIdx].bpm, cx, cy + D * .165);
+      ctx.fillStyle = 'rgba(150,205,230,.55)';
+      ctx.font = '500 ' + Math.round(D * .022) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText(TRACKS[trackIdx].tag + ' · ' + TRACKS[trackIdx].bpm + ' BPM · 最高 ' + best(), cx, cy + D * .162);
 
-      ctx.fillStyle = 'rgba(190,240,255,' + (0.5 + 0.45 * Math.sin(performance.now() / 330)) + ')';
-      ctx.font = '700 ' + Math.round(D * .040) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText('点空白处开始', cx, cy + D * .235);
+      ctx.fillStyle = 'rgba(200,245,255,' + (0.65 + 0.35 * Math.sin(performance.now() / 330)) + ')';
+      ctx.font = '700 ' + Math.round(D * .032) + 'px "Microsoft YaHei", sans-serif';
+      ctx.fillText('点空白处开始', cx, cy + D * .215);
     }
 
     /* ---- 结算 ---- */
@@ -604,7 +777,7 @@
       ctx.fillText('点一下重来', cx, cy + D * .17);
       ctx.fillStyle = 'rgba(150,205,230,.45)';
       ctx.font = '500 ' + Math.round(D * .023) + 'px "Microsoft YaHei", sans-serif';
-      ctx.fillText(TRACKS[trackIdx].name + ' · ' + DIFFS[diffIdx].name + '难度', cx, cy + D * .215);
+      ctx.fillText(TRACKS[trackIdx].name + ' · ' + TRACKS[trackIdx].tag + ' · ' + DIFFS[diffIdx].name + '难度', cx, cy + D * .215);
     }
 
     document.body.classList.toggle('swon', state === READY || state === END);
@@ -622,7 +795,7 @@
   function press(px, py) {
     if (state === READY) {
       const m = menuRects();
-      for (let i = 0; i < m.song.length; i++) if (inRect(px, py, m.song[i])) { trackIdx = m.song[i].i; return; }
+      for (let i = 0; i < m.song.length; i++) if (inRect(px, py, m.song[i])) { trackIdx = m.song[i].i; initBg(TRACKS[trackIdx]); return; }
       for (let i = 0; i < m.diff.length; i++) if (inRect(px, py, m.diff[i])) { diffIdx = m.diff[i].i; return; }
       start(); return;
     }
