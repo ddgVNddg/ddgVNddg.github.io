@@ -133,6 +133,25 @@
     const btn = document.getElementById('bossBtn');
     if (btn) btn.addEventListener('click', function (e) { e.preventDefault(); cycle(); });
 
+    // 网址直达：?boss=0 / 1 / 2
+    let fromUrl = -1;
+    try {
+      const q = new URLSearchParams(location.search).get('boss');
+      if (q !== null && q !== '') fromUrl = Math.max(0, Math.min(2, parseInt(q, 10) || 0));
+    } catch (e) {}
+
+    if (fromUrl >= 0) {
+      if (fromUrl === 0) { restoreAll(); sync(); }
+      else apply(fromUrl);
+      try { localStorage.setItem(KEY, String(mode)); } catch (e) {}
+      try {
+        const u = new URL(location.href);
+        u.searchParams.delete('boss');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch (e) {}
+      return;
+    }
+
     let want = 0;
     try { want = parseInt(localStorage.getItem(KEY) || '0', 10) || 0; } catch (e) {}
     if (want === 1 || want === 2) apply(want);
