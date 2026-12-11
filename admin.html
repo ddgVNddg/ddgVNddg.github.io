@@ -2,165 +2,90 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex,nofollow">
-<title>管理员入口 · 九天无人机社团</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>内部入口 · 九天无人机社团</title>
 <link rel="icon" href="assets/mark.png">
-<link rel="stylesheet" href="style.css?v=20261128e">
+<link rel="stylesheet" href="dark.css">
 <style>
-  .admin-wrap{min-height:calc(100vh - 68px);display:grid;place-items:center;padding:40px 20px;
-    background:radial-gradient(700px 400px at 80% -10%, rgba(46,134,184,.13), transparent 70%), #fff}
-  .login-card{width:100%;max-width:380px;background:#fff;border:1px solid var(--line);border-radius:20px;
-    padding:34px 30px;box-shadow:0 20px 50px rgba(15,58,77,.10)}
-  .login-card h1{font-size:20px;text-align:center;color:#17618C;letter-spacing:.5px}
-  .login-card p.sub{text-align:center;color:var(--muted);font-size:13px;margin-top:8px;margin-bottom:24px}
-  .login-card label{display:block;margin-bottom:16px}
-  .login-card label span{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
-  .login-card input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;
-    font-size:15px;font-family:inherit;background:#FBFDFE}
-  .login-card input:focus{outline:none;border-color:var(--teal);background:#fff;box-shadow:0 0 0 3px rgba(46,134,184,.12)}
-  .login-btn{width:100%;padding:13px;border:0;border-radius:10px;background:var(--teal);color:#fff;
-    font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;margin-top:6px}
-  .login-btn:hover{background:var(--teal-dark)}
-  .err{color:#C0392B;font-size:13px;margin-top:12px;text-align:center;display:none}
-  .err.on{display:block}
-  .panel{display:none;width:100%;max-width:720px}
-  .panel.on{display:block}
-  .panel h1{font-size:22px;color:#17618C}
-  .panel .row{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px;margin-top:18px}
-  .panel h3{font-size:15px;margin-bottom:10px}
-  .panel p,.panel li{font-size:14px;color:var(--muted);line-height:1.85}
-  .panel ul{padding-left:20px;margin-top:6px}
-  .tag{display:inline-block;font-size:12px;background:var(--tint);color:var(--teal);
-    border-radius:6px;padding:2px 8px;margin-left:6px;font-weight:700}
-  .logout{margin-top:20px;font-size:13px;color:var(--muted);background:none;border:0;cursor:pointer;
-    text-decoration:underline;font-family:inherit}
+  .doc{max-width:820px;margin:0 auto;padding:130px 28px 90px}
+  .doc h1{font-size:clamp(34px,4.6vw,56px);font-weight:900;letter-spacing:-.02em;margin:0 0 16px;line-height:1.05}
+  .doc .lead{color:var(--dim);font-size:15px;line-height:1.95;margin:0 0 48px;max-width:640px}
+  .row{display:flex;gap:26px;padding:24px 0;border-top:1px solid var(--line)}
+  .row .k{width:132px;flex:none;color:var(--dim);font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;padding-top:5px}
+  .row .v{flex:1;font-size:15px;line-height:1.9}
+  .row .v b{display:block;font-size:17px;font-weight:800;margin-bottom:6px}
+  .row .v span{color:var(--dim);font-size:13.5px}
+  a.acc{color:var(--cyan);text-decoration:none;border-bottom:1px solid rgba(70,214,245,.35)}
+  a.acc:hover{border-bottom-color:var(--cyan)}
+  .back{display:inline-flex;align-items:center;gap:8px;margin-top:56px;color:var(--dim);font-size:12.5px;letter-spacing:.12em;text-decoration:none}
+  .back:hover{color:var(--txt)}
+  @media (max-width:640px){ .row{flex-direction:column;gap:8px} .row .k{width:auto} }
 </style>
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="index.html">
-      <img class="mark" src="assets/mark.png" alt="">
-      <span>九天无人机社团</span>
-    </a>
-    <nav></nav>
-    <a class="btn-join" href="index.html">返回首页</a>
+<header class="bar solid">
+  <a class="brand" href="index.html">
+    <img src="assets/mark.png" alt="">
+    <span>九天无人机社团</span>
+  </a>
+  <nav class="bar-mid">
+    <a href="index.html#data">数据</a>
+    <a href="index.html#works">作品</a>
+    <a href="index.html#depts">部门</a>
+    <a href="index.html#stats">统计</a>
+    <a href="index.html#contact">联系</a>
+  </nav>
+  <div class="visits" title="自建站以来的访问次数">
+    <span class="dot"></span>
+    <span>VISITS</span>
+    <b id="visitNum">—</b>
   </div>
 </header>
 
-<div class="admin-wrap">
+<main class="doc">
+  <p class="eyebrow">INTERNAL</p>
+  <h1>内部入口</h1>
+  <p class="lead">2026 招新已经结束，网站不再提供报名入口。这里放的是社团内部需要的几个数据和入口，只有社员会用到。</p>
 
-  <form class="login-card" id="loginCard">
-    <h1>管理员登录</h1>
-    <p class="sub">仅社团管理者可用</p>
-    <label><span>账号</span><input type="text" id="u" autocomplete="username" spellcheck="false"></label>
-    <label><span>密码</span><input type="password" id="p" autocomplete="current-password"></label>
-    <button class="login-btn" type="submit">登录</button>
-    <div class="err" id="err">账号或密码不正确</div>
-  </form>
-
-  <div class="panel" id="panel">
-    <h1>管理员面板</h1>
-
-    <div class="row">
-      <h3>报名数据<span class="tag">在问卷星</span></h3>
-      <p>报名表由问卷星托管，同学提交后会直接存进你的问卷星账号，<b>不会出现在这个页面</b>。
-      看数据请进问卷星后台：</p>
-      <p style="margin-top:10px">
-        <a href="https://www.wjx.cn/login.aspx" target="_blank" rel="noopener"
-           style="display:inline-block;background:var(--teal);color:#fff;font-weight:700;
-                  padding:10px 22px;border-radius:999px;font-size:14px">打开问卷星后台 →</a>
-      </p>
-      <ul>
-        <li><b>看名单</b>：分析 &amp; 下载 → 查看下载答卷</li>
-        <li><b>导 Excel</b>：下载原始答卷（含附件下载链接）</li>
-        <li><b>下照片</b>：同一页面可批量下载附件（打包成压缩包）</li>
-      </ul>
-      <p style="margin-top:10px;font-size:13px">免费版：2GB 空间、单文件 ≤20MB、附件保存 1 年、300 份答卷内可批量下载。</p>
-    </div>
-
-    <div class="row">
-      <h3>把这个链接发给同学</h3>
-      <p style="word-break:break-all;color:var(--teal);font-weight:700">
-        https://ddgvnddg.github.io/join.html
-      </p>
-      <p>也可以在班级群里发二维码（用微信扫一扫 → 保存二维码）。</p>
-    </div>
-
-    <div class="row">
-      <h3>想做真正的报名系统？</h3>
-      <p>如果以后想自动收集、导出 Excel，需要接一个后端。两种做法：</p>
-      <ul>
-        <li><b>免费表单服务</b>：如金数据、腾讯问卷、Formspree，把表单换成它们的链接，数据自动进后台。</li>
-        <li><b>自建后端</b>：需要一台服务器 + 数据库，成本和维护都更高。</li>
-      </ul>
-    </div>
-
-    <div class="row">
-      <h3>关于这个登录的安全性</h3>
-      <p>密码在页面里是以 SHA-256 哈希校验的，源码里看不到明文。但纯前端的密码<b>挡得住好奇的同学，挡不住懂技术的人</b>
-      （打开开发者工具就能绕过）。真正要「只有你能进」，必须由服务器来验证。</p>
-    </div>
-
-    <button class="logout" id="logout">退出登录</button>
+  <div class="row">
+    <div class="k">访问统计</div>
+    <div class="v"><b>首页右上角的 VISITS</b><span>累计访问人次，起点 223，每台设备每个会话只记一次。数字由 Cloudflare Worker 记录，换设备也一致。</span></div>
   </div>
 
-</div>
+  <div class="row">
+    <div class="k">人员与设备</div>
+    <div class="v"><b>首页「内部人员统计」</b><span>三个部门的人数、相机与无人机数量、校媒产出年限。数据由社长每月更新，改一次首页即可。</span></div>
+  </div>
 
+  <div class="row">
+    <div class="k">游戏榜单</div>
+    <div class="v"><b>小游戏排行榜</b><span>成绩存在 Cloudflare KV，全校共用一个榜单。 <a class="acc" href="game.html">打开小游戏</a></span></div>
+  </div>
+
+  <div class="row">
+    <div class="k">历史报名</div>
+    <div class="v"><b>招新期间的报名记录</b><span>已归档在 Cloudflare Worker 的 KV 中，由社长用专用链接查看，不放在公开页面上。</span></div>
+  </div>
+
+  <div class="row">
+    <div class="k">素材与账号</div>
+    <div class="v"><b>社团网盘 / 公众号后台</b><span>账号密码不写入网页，请向社长索取。</span></div>
+  </div>
+
+  <a class="back" href="index.html">← 返回首页</a>
+</main>
+
+<script src="site-config.js"></script>
 <script>
-(function () {
-  // SHA-256("zhu200910")
-  const PWD_HASH = '5d64c5b4940e77eb3c86e2ada8402266980e236d6ba6a5b963881884d2874028';
-  const USER = 'JNYZ';
-  const KEY = 'jnyz_admin_ok';
-
-  const card = document.getElementById('loginCard');
-  const panel = document.getElementById('panel');
-  const err = document.getElementById('err');
-
-  function showPanel() { card.style.display = 'none'; panel.classList.add('on'); }
-
-  async function sha256(str) {
-    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-  }
-
-  if (sessionStorage.getItem(KEY) === '1') showPanel();
-
-  card.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const u = document.getElementById('u').value.trim();
-    const p = document.getElementById('p').value;
-    err.classList.remove('on');
-
-    if (!window.crypto || !crypto.subtle) {
-      err.textContent = '请在正式网址（https）下使用管理入口';
-      err.classList.add('on');
-      return;
-    }
-    try {
-      const h = await sha256(p);
-      if (u === USER && h === PWD_HASH) {
-        sessionStorage.setItem(KEY, '1');
-        showPanel();
-      } else {
-        err.classList.add('on');
-      }
-    } catch (_) {
-      err.textContent = '浏览器不支持加密校验，请用 https 打开';
-      err.classList.add('on');
-    }
-  });
-
-  document.getElementById('logout').addEventListener('click', () => {
-    sessionStorage.removeItem(KEY);
-    location.reload();
-  });
+(function(){
+  var el = document.getElementById('visitNum');
+  var base = (window.NHUAVC && window.NHUAVC.api) || '';
+  if (!base) { el.textContent = '223'; return; }
+  fetch(base + '/api/visits').then(function(r){ return r.json(); })
+    .then(function(j){ if (j && j.ok) el.textContent = j.count; else el.textContent = '223'; })
+    .catch(function(){ el.textContent = '223'; });
 })();
 </script>
-
-<script src="bossmode.js?v=1"></script>
 </body>
 </html>
