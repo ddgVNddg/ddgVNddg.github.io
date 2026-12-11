@@ -2,609 +2,349 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>九天无人机社团 · 青岛西海岸新区胶南第一高级中学</title>
-<meta name="description" content="九天无人机社团官方主页：校园航拍、无人机竞技、后期剪辑。招新中，欢迎加入。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>九天无人机社团 · NHUAVC</title>
+<meta name="description" content="青岛西海岸新区胶南第一高级中学 九天无人机社团 —— 航拍、摄影、剪辑。用另一种高度看学校。">
 <link rel="icon" href="assets/mark.png">
-<link rel="stylesheet" href="style.css?v=20261128j">
+<link rel="stylesheet" href="dark.css?v=20261211a">
+<script src="site-config.js?v=20261211a"></script>
+<script src="api.js?v=20261211a"></script>
 </head>
 <body>
 
-<header class="nav">
-  <div class="wrap">
-    <a class="brand" href="#top">
-      <img class="mark" src="assets/mark.png" alt="">
-      <span>九天无人机社团</span>
-    </a>
-    <nav>
-      <a href="#about">关于我们</a>
-      <a href="#videos">视频</a>
-      <a href="#gallery">作品墙</a>
-      <a href="#team">三个部门</a>
-      <a href="#join">加入我们</a>
-  <a href="#games">小游戏</a>
-    </nav>
-    <a class="btn-join" href="https://v.wjx.cn/vm/OtciWDS.aspx" target="_blank" rel="noopener">我要加入</a>
+<header class="bar" id="bar">
+  <a class="brand" href="#top">
+    <img src="assets/mark.png" alt="">
+    <span>九天无人机社团</span>
+  </a>
+  <nav class="bar-mid">
+    <a href="#data">数据</a>
+    <a href="#works">作品</a>
+    <a href="#depts">部门</a>
+    <a href="#stats">统计</a>
+    <a href="#contact">联系</a>
+  </nav>
+  <div class="visits" title="自建站以来的访问次数">
+    <span class="dot"></span>
+    <span>VISITS</span>
+    <b id="visitNum">—</b>
   </div>
 </header>
 
-<section class="hero" id="top">
-  <div class="wrap">
-    <span class="eyebrow">青岛西海岸新区胶南第一高级中学 · 学生社团</span>
-    <h1>九天无人机社团</h1>
-    <p class="slogan">用镜头，记录胶南一中的每个瞬间</p>
-    <p class="lead">我们不只有无人机。只要你对摄影感兴趣、愿意为学校做点事，手上有自己的设备——无人机、相机、运动相机都算，或者你会剪辑，这里就有你的位置。</p>
-    <div class="actions">
-      <a class="btn primary" href="https://v.wjx.cn/vm/OtciWDS.aspx" target="_blank" rel="noopener">报名加入</a>
-      <a class="btn ghost" href="#team">看看三个部门</a>
-      <a class="btn play" href="watch-music.html">玩一局音游 ↗</a>
-    </div>
-  </div>
-</section>
+<main>
 
+  <!-- ============ 00 首屏 ============ -->
+  <section class="sec hero" id="top" data-nav="TOP">
+    <svg class="ring" viewBox="0 0 800 800" aria-hidden="true">
+      <g class="spin">
+        <circle cx="400" cy="400" r="356" fill="none" stroke="rgba(70,214,245,.20)" stroke-width="1"/>
+        <circle cx="400" cy="400" r="356" fill="none" stroke="rgba(70,214,245,.55)" stroke-width="2"
+                stroke-dasharray="2 26" stroke-linecap="round"/>
+        <circle cx="400" cy="44" r="4" fill="#46D6F5"/>
+      </g>
+      <g class="spin-rev">
+        <circle cx="400" cy="400" r="292" fill="none" stroke="rgba(255,255,255,.10)" stroke-width="1"/>
+        <circle cx="400" cy="400" r="292" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"
+                stroke-dasharray="1 40" stroke-linecap="round"/>
+      </g>
+      <circle cx="400" cy="400" r="214" fill="none" stroke="rgba(70,214,245,.10)" stroke-width="1"/>
+      <circle cx="400" cy="400" r="214" fill="none" stroke="rgba(70,214,245,.28)" stroke-width="1"
+              stroke-dasharray="120 560" stroke-linecap="round"/>
+    </svg>
 
-<section class="games" id="games">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">Play</div>
-      <h2>玩两局再走</h2>
-      <p>社团自己做的小游戏 · 分数记在本机排行榜</p>
-    </div>
-
-    <div class="game-cards">
-      <a class="gcard reveal" href="game.html#slalom">
-        <div class="gic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="6" cy="6" r="2.6"/><circle cx="18" cy="6" r="2.6"/>
-            <circle cx="6" cy="18" r="2.6"/><circle cx="18" cy="18" r="2.6"/>
-            <path d="M7.9 7.9 10.6 10.6M16.1 7.9 13.4 10.6M7.9 16.1 10.6 13.4M16.1 16.1 13.4 13.4"/>
-            <rect x="10.6" y="10.6" width="2.8" height="2.8" rx="1"/>
-          </svg>
-        </div>
-        <h3>九天穿越机</h3>
-        <p>按住上升，松开下落，穿过光门。撞上就坠机。</p>
-        <span class="gplay">开始 →</span>
-      </a>
-
-      <a class="gcard reveal" href="game.html#shooter">
-        <div class="gic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="8.2"/><circle cx="12" cy="12" r="3"/>
-            <path d="M12 2.6v3.2M12 18.2v3.2M2.6 12h3.2M18.2 12h3.2"/>
-          </svg>
-        </div>
-        <h3>空域拦截</h3>
-        <p>点亮来袭目标，别让它们飞出底线。连击越高分越高。</p>
-        <span class="gplay">开始 →</span>
-      </a>
-
-      <a class="gcard reveal gold" href="watch-music.html">
-        <div class="gic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="3.4"/>
-            <path d="M12 3.4v3M12 17.6v3M3.4 12h3M17.6 12h3"/>
-          </svg>
-        </div>
-        <h3>九天节拍 <small>音游</small></h3>
-        <p>五首 ACG 风格曲子、三档难度。绿线判定，金环要长按。</p>
-        <span class="gplay">开始 →</span>
-      </a>
-
-      <a class="gcard reveal pet" href="pet.html">
-        <div class="gic">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"
-               stroke-linecap="round" stroke-linejoin="round">
-            <rect x="4.6" y="7.6" width="14.8" height="10.4" rx="4"/>
-            <circle cx="9.4" cy="12.4" r="1.3"/><circle cx="14.6" cy="12.4" r="1.3"/>
-            <path d="M9.6 15.4c1.4 1 3.4 1 4.8 0"/>
-            <path d="M12 7.4V4.8M12 4.4h.01"/>
-            <path d="M4.6 10.4 2.6 9.2M19.4 10.4l2-1.2"/>
-          </svg>
-        </div>
-        <h3>养一只小九 <small>养成</small></h3>
-        <p>喂它、陪它玩、让它睡觉。你不在的时候它也在长大。</p>
-        <span class="gplay">开始 →</span>
-      </a>
-    </div>
-  </div>
-</section>
-
-<section class="videos" id="videos">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">Video</div>
-      <h2>镜头里的胶南一中</h2>
-      <p>社团参与拍摄与剪辑 · 视频在哔哩哔哩播放</p>
-    </div>
-
-    <figure class="vcard main reveal">
-      <div class="vbox">
-        <iframe src="https://player.bilibili.com/player.html?bvid=BV1qZ1uzWE4S&page=1&high_quality=1&danmaku=0&autoplay=0"
-                scrolling="no" frameborder="no" allowfullscreen="true" loading="lazy"></iframe>
+    <div class="wrap hero-core">
+      <div class="eyebrow rv" style="justify-content:center">
+        QINGDAO JIAONAN NO.1 HIGH SCHOOL &nbsp;·&nbsp; NHUAVC
       </div>
-      <figcaption>
-        <strong>九天无人机社团 · 宣传片</strong>
-        <span>哔哩哔哩 · 高清</span>
-      </figcaption>
-    </figure>
-
-    <div class="video-grid">
-      <figure class="vcard reveal">
-        <div class="vbox">
-          <iframe src="https://player.bilibili.com/player.html?bvid=BV1BR1uzxEmM&page=1&high_quality=1&danmaku=0&autoplay=0"
-                  scrolling="no" frameborder="no" allowfullscreen="true" loading="lazy"></iframe>
-        </div>
-        <figcaption>
-          <strong>2026 秋季运动会</strong>
-          <span>航拍记录 · 哔哩哔哩</span>
-        </figcaption>
-      </figure>
-
-      <figure class="vcard reveal">
-        <div class="vbox">
-          <iframe src="https://player.bilibili.com/player.html?bvid=BV1xMTK62EzL&page=1&high_quality=1&danmaku=0&autoplay=0"
-                  scrolling="no" frameborder="no" allowfullscreen="true" loading="lazy"></iframe>
-        </div>
-        <figcaption>
-          <strong>毕业典礼 · B 站版</strong>
-          <span>在哔哩哔哩观看完整版</span>
-        </figcaption>
-      </figure>
-    </div>
-  </div>
-</section>
-
-<section class="about" id="about">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">About Us</div>
-      <h2>关于我们</h2>
-      <p>“九天”取自“上九天揽月”，寓意社团能如大鹏一般扶摇直上</p>
-    </div>
-
-    <div class="about-grid">
-      <div class="about-text reveal">
-        <p>九天无人机社成立于校园，最初是为了承担学校内的摄影任务，现在也承担校内各类活动的拍摄与记录。经过不断筹备与优化，现在分为<strong>摄影部、竞技部、剪辑部</strong>三个部门，各司其职又互相配合。</p>
-        <p>我们出现在运动会、开学典礼、大型活动的现场，也出现在假期空旷的操场和赛道边。有人负责把镜头送上天，有人负责把画面剪成片，也有人负责把飞行练到极限。</p>
-        <p>不管你是刚入手第一台相机或无人机，还是已经能飞穿越机过障碍，只要你愿意把时间花在记录学校这件事上，这里就有你的位置。</p>
-        <div class="about-facts">
-          <div class="fact"><b>3</b><span>个部门</span></div>
-          <div class="fact"><b>20</b><span>人 / 本次招新</span></div>
-          <div class="fact"><b>全校</b><span>高一高二均可</span></div>
-        </div>
-      </div>
-
-      <div class="about-card reveal">
-        <img src="assets/logo.png" alt="九天无人机社团 LOGO">
-        <p>九天无人机社团 · NHUAVC<br>Nine Heavens Unmanned Aerial Vehicles Club</p>
+      <h1 class="rv d1">
+        <span class="ln">九天</span>
+        <span class="ln thin">无人机社团</span>
+      </h1>
+      <p class="hero-sub rv d2">
+        用镜头，记录胶南一中的每个瞬间。<br>
+        从地面到天空，从拍摄到成片，一支片子背后是一整套协作。
+      </p>
+      <div class="hero-tags rv d3">
+        <span class="tag">AERIAL</span>
+        <span class="tag">PHOTO</span>
+        <span class="tag">EDITING</span>
+        <span class="tag">FPV</span>
       </div>
     </div>
-  </div>
-</section>
 
-
-
-<section class="team-photo" id="photo">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">Team Photo</div>
-      <h2>我们在一起</h2>
-      <p>2026 秋季运动会 · 九天无人机社团全体成员</p>
+    <div class="cue rv d4">
+      <span>SCROLL TO EXPLORE</span>
+      <i></i>
     </div>
-    <figure class="tp-fig reveal">
-      <img src="assets/photos/group-2026.jpg" alt="九天无人机社团 2026 秋季运动会合影"
-           width="1600" height="900" loading="lazy" decoding="async">
-      <figcaption>
-        <strong>祝贺胶南一中九天无人机社团 2026 秋季运动会拍摄任务成功</strong>
-        <span>摄于 2026 年秋季田径运动会现场</span>
-      </figcaption>
-    </figure>
-  </div>
-</section>
+  </section>
 
-<section class="gallery" id="gallery">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">Gallery</div>
-      <h2>作品墙</h2>
-      <p>社团作品精选 · 共 <span id="gcount">132</span> 张，点开可看大图</p>
+  <!-- ============ 01 数据 ============ -->
+  <section class="sec" id="data" data-nav="DATA">
+    <div class="idx">01 / 05</div>
+    <div class="wrap">
+      <div class="eyebrow rv">01 — THE CLUB</div>
+      <h2 class="h-sec rv d1">用另一种高度<em>看学校</em></h2>
+      <p class="lead rv d2">
+        九天无人机社团是胶南一中的学生社团，以摄影与航拍为核心，下设摄影部、竞技部、剪辑部。
+        承担学校运动会、开学典礼、毕业典礼、文艺汇演等活动的拍摄与记录——
+        我们把这些瞬间留在镜头里，也把它们送到全校面前。
+      </p>
+
+      <div class="nums">
+        <div class="num rv d1"><b id="nMembers">30<small>+</small></b><span>MEMBERS 成员</span></div>
+        <div class="num rv d2"><b>16</b><span>CAMERAS 相机</span></div>
+        <div class="num rv d3"><b>4</b><span>DRONES 无人机</span></div>
+        <div class="num rv d4"><b>3</b><span>DEPTS 部门</span></div>
+      </div>
     </div>
-  </div>
-  <div class="wall" id="wall"></div>
-  <div class="wall-more">
-    <button id="more" class="more-btn">查看更多</button>
-  </div>
-</section>
+  </section>
 
-<div class="lb" id="lb">
-  <button class="lb-close" aria-label="关闭">×</button>
-  <button class="lb-prev" aria-label="上一张">‹</button>
-  <img id="lb-img" alt="">
-  <button class="lb-next" aria-label="下一张">›</button>
-  <div class="lb-count" id="lb-count"></div>
+  <!-- ============ 02 作品 ============ -->
+  <section class="sec" id="works" data-nav="WORKS">
+    <div class="idx">02 / 05</div>
+    <div class="wrap">
+      <div class="eyebrow rv">02 — WORKS</div>
+      <h2 class="h-sec rv d1">镜头里的<em>胶南一中</em></h2>
+
+      <div class="vids">
+        <article class="vid rv d1">
+          <div class="fr"><iframe src="https://player.bilibili.com/player.html?bvid=BV1qZ1uzWE4S&page=1&high_quality=1&danmaku=0&autoplay=0" scrolling="no" frameborder="no" allowfullscreen="true" loading="lazy"></iframe></div>
+          <div class="cap"><b>胶南一中 · 学校宣传片</b><span>02:29</span></div>
+        </article>
+        <article class="vid rv d2">
+          <div class="fr"><iframe src="https://player.bilibili.com/player.html?bvid=BV1BR1uzxEmM&page=1&high_quality=1&danmaku=0&autoplay=0" scrolling="no" frameborder="no" allowfullscreen="true" loading="lazy"></iframe></div>
+          <div class="cap"><b>2026 秋季运动会</b><span>01:04</span></div>
+        </article>
+        <article class="vid rv d3">
+          <div class="fr"><iframe src="https://player.bilibili.com/player.html?bvid=BV1xMTK62EzL&page=1&high_quality=1&danmaku=0&autoplay=0" scrolling="no" frameborder="no" allowfullscreen="true" loading="lazy"></iframe></div>
+          <div class="cap"><b>毕业典礼</b><span>完整版</span></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="marquee rv d4">
+      <div class="mq-track" id="mqTrack"></div>
+    </div>
+  </section>
+
+  <!-- ============ 03 部门 ============ -->
+  <section class="sec" id="depts" data-nav="DEPTS">
+    <div class="idx">03 / 05</div>
+    <div class="wrap">
+      <div class="eyebrow rv">03 — DEPARTMENTS</div>
+      <h2 class="h-sec rv d1">三个<em>部门</em></h2>
+
+      <div class="depts">
+        <div class="dept rv d1">
+          <div class="no">01</div>
+          <h3>摄影部</h3>
+          <div class="en">Photography</div>
+          <p>承担校内航拍与地面摄影，是运动会、开学典礼等大型活动的主要拍摄力量，也负责日常校园影像的记录。</p>
+          <div class="need">要 求 &nbsp;<b>有相机或无人机</b></div>
+        </div>
+        <div class="dept rv d2">
+          <div class="no">02</div>
+          <h3>竞技部</h3>
+          <div class="en">Racing / FPV</div>
+          <p>无人机竞技、穿越机越障，假期组织团建与飞行比赛。把技术练到极限，也把不可能的角度拍成可能。</p>
+          <div class="need">要 求 &nbsp;<b>自备无人机</b></div>
+        </div>
+        <div class="dept rv d3">
+          <div class="no">03</div>
+          <h3>剪辑部</h3>
+          <div class="en">Editing</div>
+          <p>负责航拍素材的后期制作与社内活动拍摄，是社团作品成片的最后一公里——从素材到成片，全靠这一环。</p>
+          <div class="need">要 求 &nbsp;<b>自备剪辑设备与经验</b></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 04 内部统计 ============ -->
+  <section class="sec" id="stats" data-nav="STATS">
+    <div class="idx">04 / 05</div>
+    <div class="wrap">
+      <div class="eyebrow rv">04 — MEMBERS</div>
+      <h2 class="h-sec rv d1">内部<em>人员统计</em></h2>
+      <p class="lead rv d2">
+        招新已结束。这里是社团内部的人数、设备与产出统计，由社长每月更新。
+        成员信息如有变动，请联系社长登记。
+      </p>
+
+      <div class="stat-grid">
+        <div class="bars" id="bars">
+          <div class="bar-row">
+            <div class="top"><span class="nm">摄影部</span><span class="vl"><b>12</b> 人</span></div>
+            <div class="track"><i style="--w:40%"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="top"><span class="nm">竞技部</span><span class="vl"><b>9</b> 人</span></div>
+            <div class="track"><i style="--w:30%"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="top"><span class="nm">剪辑部</span><span class="vl"><b>9</b> 人</span></div>
+            <div class="track"><i style="--w:30%"></i></div>
+          </div>
+          <div class="bar-row">
+            <div class="top"><span class="nm">合计在册</span><span class="vl"><b>30</b> 人</span></div>
+            <div class="track"><i style="--w:100%"></i></div>
+          </div>
+        </div>
+
+        <div class="mini rv d3">
+          <div class="cell"><b>16<small>台</small></b><span>CAMERAS</span></div>
+          <div class="cell"><b>4<small>架</small></b><span>DRONES</span></div>
+          <div class="cell"><b>4<small>年</small></b><span>SCHOOL MEDIA</span></div>
+          <div class="cell"><b id="visitNum2">—</b><span>PAGE VIEWS</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 联系 ============ -->
+  <section class="sec" id="contact" data-nav="CONTACT">
+    <div class="idx">05 / 05</div>
+    <div class="wrap">
+      <div class="eyebrow rv">05 — CONTACT</div>
+      <h2 class="h-sec rv d1">联系<em>我们</em></h2>
+
+      <div class="contact">
+        <div class="rv d2">
+          <div class="cline"><div class="k">社长</div><div class="v">朱嘉豪 · 209 班</div></div>
+          <div class="cline"><div class="k">电话 / 微信</div><div class="v"><a href="tel:15063905692">150 6390 5692</a></div></div>
+          <div class="cline"><div class="k">邮箱</div><div class="v"><a href="mailto:zjhxxrc@outlook.com">zjhxxrc@outlook.com</a></div></div>
+          <div class="cline"><div class="k">网站</div><div class="v"><a href="https://ddgvnddg.github.io/">ddgvnddg.github.io</a></div></div>
+        </div>
+
+        <div class="qrs rv d3">
+          <div class="qr">
+            <div class="box"><img src="assets/wechat-qr.png" alt="社长微信二维码"></div>
+            <span>WECHAT</span>
+          </div>
+          <div class="qr">
+            <div class="box"><img src="assets/site-qr.png" alt="社团网站二维码"></div>
+            <span>WEBSITE</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <div>© 2026 九天无人机社团 NHUAVC · 青岛西海岸新区胶南第一高级中学</div>
+        <div>
+          本页照片均由社员拍摄，如需删除请联系社长 ·
+          <a href="admin.html">管理员入口</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="dots" id="dots">
+  <a href="#top"     data-t="TOP"     class="on"></a>
+  <a href="#data"    data-t="DATA"></a>
+  <a href="#works"   data-t="WORKS"></a>
+  <a href="#depts"   data-t="DEPTS"></a>
+  <a href="#stats"   data-t="STATS"></a>
+  <a href="#contact" data-t="CONTACT"></a>
 </div>
 
-<section class="activity" id="activity">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">What We Do</div>
-      <h2>我们做什么</h2>
-      <p>社团的日常，基本围绕这四件事展开</p>
-    </div>
-    <div class="acts">
-      <div class="act reveal">
-        <div class="n">01</div>
-        <h3>校内航拍</h3>
-        <p>学校下发的航拍任务，是我们的主要工作，也是最拿得出手的特色。</p>
-      </div>
-      <div class="act reveal">
-        <div class="n">02</div>
-        <h3>大型活动记录</h3>
-        <p>运动会、开学典礼等现场，从空中到地面，把整场活动记录下来。</p>
-      </div>
-      <div class="act reveal">
-        <div class="n">03</div>
-        <h3>技术与竞技</h3>
-        <p>无人机竞技、穿越机越障，利用假期集训，一起把技术练出来。</p>
-      </div>
-      <div class="act reveal">
-        <div class="n">04</div>
-        <h3>后期与成片</h3>
-        <p>拍摄只是开始，剪辑、调色、配乐，最后剪成一条能发出去的片子。</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="team" id="team">
-  <div class="wrap">
-    <div class="sec-head reveal">
-      <div class="k">Our Teams</div>
-      <h2>三个部门</h2>
-      <p>分工不同，但都得上手飞</p>
-    </div>
-
-    <div class="cards">
-      <div class="card reveal">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 8.5h3.2L8.6 5.6h6.8l2.4 2.9H21v10.6H3z"/>
-          <circle cx="12" cy="13.4" r="3.4"/>
-        </svg>
-        <h3>摄影部</h3>
-        <p>承担校内航拍与地面摄影，是运动会、开学典礼等大型活动的主要拍摄力量。</p>
-        <div class="need">要求：自备相机或无人机</div>
-      </div>
-
-      <div class="card reveal">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M7.9 3.9h8.2v3.7a4.1 4.1 0 01-8.2 0z"/>
-          <path d="M7.9 5.3H5.4v1.3a2.5 2.5 0 002.5 2.5"/>
-          <path d="M16.1 5.3h2.5v1.3a2.5 2.5 0 01-2.5 2.5"/>
-          <path d="M12 11.6v3.5M9.4 19.5h5.2M9.9 15.1h4.2l.5 4.4H9.4z"/>
-        </svg>
-        <h3>竞技部</h3>
-        <p>无人机竞技、穿越机越障，假期组织团建和飞行比赛，一起把技术练到极限。</p>
-        <div class="need">要求：自备无人机</div>
-      </div>
-
-      <div class="card reveal">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2.6" y="5.4" width="18.8" height="13.2" rx="2"/>
-          <path d="M7.6 5.4v13.2M16.4 5.4v13.2"/>
-          <path d="M10.6 12.2l2.6-2.3v4.6z" fill="currentColor" stroke="none"/>
-        </svg>
-        <h3>剪辑部</h3>
-        <p>负责航拍素材的后期制作与社内活动拍摄，是社团作品成片的最后一公里。</p>
-        <div class="need">要求：自备剪辑渲染设备与经验</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="join" id="join">
-  <div class="wrap">
-    <div class="join-panel reveal">
-      <div>
-        <h2>加入九天</h2>
-        <p class="sub">本次招新约 20 人，面向全校高一、高二同学</p>
-
-        <ul class="needs">
-          <li><i>✓</i><span>摄影部：自备相机或无人机</span></li>
-          <li><i>✓</i><span>竞技部：自备无人机</span></li>
-          <li><i>✓</i><span>剪辑部：自备剪辑渲染设备与经验</span></li>
-        </ul>
-
-        <div class="contact">
-          <div>社长：<b>209班 朱嘉豪</b></div>
-          <div>副社长：<b>209班 李尚容</b> · <b>208班 丁旭</b></div>
-          <div>邮箱：<a href="mailto:zjhxxrc@outlook.com">zjhxxrc@outlook.com</a></div>
-        </div>
-
-        <a class="join-cta" href="https://v.wjx.cn/vm/OtciWDS.aspx" target="_blank" rel="noopener">在线填写报名表 →</a>
-        <a class="join-secondary" href="https://v.wjx.cn/vm/wKqphtp.aspx" target="_blank" rel="noopener" data-skip-agree>已经是社员？填写人员统计 →</a>
-      </div>
-
-      <div class="qr">
-        <div class="box"><img src="assets/wechat-qr.png" alt="扫码加微信"></div>
-        <span>扫码加社长微信</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap foot">
-    <div class="foot-left">
-      <img src="assets/school.png" alt="">
-      <span>青岛西海岸新区胶南第一高级中学 · 九天无人机社团</span>
-    </div>
-    <div class="foot-right">© 九天无人机社团 NHUAVC · <a href="admin.html" style="color:inherit;opacity:.65">管理员入口</a> · <button type="button" id="bossBtn" class="boss-btn">校霸模式</button></div>
-  </div>
-  <div class="wrap foot-note">
-    本页照片均由社员拍摄。如有同学不希望出镜，请通过 <a href="tel:15063905692">15063905692</a> 联系我们，我们会立即删除。
-    <a href="#" id="noticeOpen" style="margin-left:6px">照片使用说明</a>
-  </div>
-</footer>
-
-<script src="gallery-data.js?v=20261128j"></script>
+<script src="gallery-data.js?v=20261211a"></script>
 <script>
-  /* 滚动淡入 */
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (e.isIntersecting) { e.target.classList.add('on'); io.unobserve(e.target); }
+(function(){
+  'use strict';
+
+  /* ---------- 入场动效（滚动位置判定，兼容各种浏览器与打印） ---------- */
+  var rv = [].slice.call(document.querySelectorAll('.rv'));
+  function reveal(){
+    var vh = window.innerHeight;
+    rv.forEach(function(el){
+      if (el.classList.contains('in')) return;
+      var r = el.getBoundingClientRect();
+      if (r.top < vh * 0.88 && r.bottom > 0) el.classList.add('in');
     });
-  }, { threshold: 0.12 });
-  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
-
-  /* 作品墙 */
-  (function () {
-    const data = window.GALLERY || [];
-    const wall = document.getElementById('wall');
-    const moreBtn = document.getElementById('more');
-    const gcount = document.getElementById('gcount');
-    const pad = (n) => String(n).padStart(4, '0');
-    if (gcount) gcount.textContent = data.length;
-
-    const colsCount = () => {
-      const w = window.innerWidth;
-      if (w < 600) return 2;
-      if (w < 900) return 3;
-      if (w < 1200) return 4;
-      return 6;
-    };
-    const batchSize = () => (window.innerWidth < 700 ? 18 : 36);
-
-    let cols = [];      // [{el, h}]
-    let shown = 0;
-
-    const tileIO = new IntersectionObserver((es) => {
-      es.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add('on'); tileIO.unobserve(e.target); }
-      });
-    }, { threshold: 0.05, rootMargin: '0px 0px -5% 0px' });
-
-    function buildColumns() {
-      wall.innerHTML = '';
-      cols = [];
-      const n = colsCount();
-      for (let i = 0; i < n; i++) {
-        const c = document.createElement('div');
-        c.className = 'col';
-        wall.appendChild(c);
-        cols.push({ el: c, h: 0 });
-      }
-    }
-
-    function makeTile(d, k) {
-      const fig = document.createElement('figure');
-      fig.className = 'tile';
-      fig.dataset.k = k;
-      fig.style.transitionDelay = (k % 6) * 45 + 'ms';
-      const img = document.createElement('img');
-      img.src = 'assets/gallery/t/' + pad(d.i) + '.jpg';
-      img.width = d.w;
-      img.height = d.h;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.alt = '作品 ' + (k + 1);
-      const num = document.createElement('span');
-      num.className = 'tile-num';
-      num.textContent = k + 1;
-      fig.appendChild(img);
-      fig.appendChild(num);
-      return fig;
-    }
-
-    function paint(from, to) {
-      for (let k = from; k < to; k++) {
-        const d = data[k];
-        let min = 0;
-        for (let c = 1; c < cols.length; c++) if (cols[c].h < cols[min].h) min = c;
-        const fig = makeTile(d, k);
-        cols[min].el.appendChild(fig);
-        cols[min].h += d.h / d.w;
-        tileIO.observe(fig);
-      }
-    }
-
-    function updateBtn() {
-      if (!moreBtn) return;
-      const left = data.length - shown;
-      if (left > 0) { moreBtn.style.display = ''; moreBtn.textContent = '查看更多（还有 ' + left + ' 张）'; }
-      else moreBtn.style.display = 'none';
-    }
-
-    function addBatch() {
-      const end = Math.min(shown + batchSize(), data.length);
-      paint(shown, end);
-      shown = end;
-      updateBtn();
-    }
-
-    buildColumns();
-    addBatch();
-    if (moreBtn) moreBtn.addEventListener('click', addBatch);
-
-    /* 列数变化时重排 */
-    let lastCols = colsCount();
-    let rt;
-    window.addEventListener('resize', () => {
-      clearTimeout(rt);
-      rt = setTimeout(() => {
-        const n = colsCount();
-        if (n !== lastCols) {
-          lastCols = n;
-          buildColumns();
-          paint(0, shown);
-          wall.querySelectorAll('.tile').forEach((t) => t.classList.add('on'));
-        }
-      }, 220);
-    });
-
-    /* 灯箱 */
-    const lb = document.getElementById('lb');
-    const lbImg = document.getElementById('lb-img');
-    const lbCount = document.getElementById('lb-count');
-    let cur = 0;
-
-    function show(i) {
-      cur = (i + data.length) % data.length;
-      lbImg.src = 'assets/gallery/m/' + pad(data[cur].i) + '.jpg';
-      lbCount.textContent = (cur + 1) + ' / ' + data.length;
-    }
-    function openLb(i) { show(i); lb.classList.add('on'); document.body.style.overflow = 'hidden'; }
-    function closeLb() { lb.classList.remove('on'); document.body.style.overflow = ''; }
-
-    wall.addEventListener('click', (e) => {
-      const fig = e.target.closest('.tile');
-      if (fig) openLb(Number(fig.dataset.k));
-    });
-    lb.querySelector('.lb-close').addEventListener('click', closeLb);
-    lb.querySelector('.lb-prev').addEventListener('click', () => show(cur - 1));
-    lb.querySelector('.lb-next').addEventListener('click', () => show(cur + 1));
-    lb.addEventListener('click', (e) => { if (e.target === lb) closeLb(); });
-    document.addEventListener('keydown', (e) => {
-      if (!lb.classList.contains('on')) return;
-      if (e.key === 'Escape') closeLb();
-      if (e.key === 'ArrowLeft') show(cur - 1);
-      if (e.key === 'ArrowRight') show(cur + 1);
-    });
-  })();
-</script>
-
-<div class="agree-mask" id="noticeMask">
-  <div class="agree notice-card" role="dialog" aria-modal="true" aria-labelledby="noticeTitle" style="position:relative">
-    <button class="agree-close" id="noticeClose" aria-label="关闭">×</button>
-    <h3 id="noticeTitle">关于本页照片</h3>
-    <p class="lead">本页照片均由九天无人机社团成员拍摄，用于展示社团作品。</p>
-    <p class="notice-p">如果照片里有你，而你不希望出镜，请把 <b>照片编号</b> 发到
-      <a href="mailto:zjhxxrc@outlook.com">zjhxxrc@outlook.com</a>，我们会尽快删除。</p>
-    <p class="notice-p tip">照片编号在每张照片的左下角（例如 <span class="num-demo">12</span>），点开大图也能看到。</p>
-    <div class="btns">
-      <button type="button" id="noticeLater">知道了</button>
-      <button type="button" class="go" id="noticeOk">不再提示</button>
-    </div>
-  </div>
-</div>
-
-<div class="agree-mask" id="agreeMask">
-  <div class="agree" role="dialog" aria-modal="true" aria-labelledby="agreeTitle" style="position:relative">
-    <button class="agree-close" id="agreeClose" aria-label="关闭">×</button>
-    <h3 id="agreeTitle">入社须知</h3>
-    <p class="lead">加入九天无人机社团前，请先读完下面 8 条。勾选同意后才能填写报名表。</p>
-    <ol id="agreeList"></ol>
-    <label class="chk"><input type="checkbox" id="agreeChk"><span>我已认真阅读并同意以上全部条款</span></label>
-    <p class="closed-note" id="agreeClosed" style="display:none"></p>
-    <div class="btns">
-      <button type="button" id="agreeCancel">取消</button>
-      <button type="button" class="go" id="agreeGo" disabled>同意并继续 →</button>
-    </div>
-  </div>
-</div>
-
-<script>
-/* 首次进入 · 照片使用说明弹窗 */
-(function () {
-  const KEY = 'nhuavc_photo_notice_v1';
-  const mask = document.getElementById('noticeMask');
-  if (!mask) return;
-
-  function open()  { mask.classList.add('on');  document.body.style.overflow = 'hidden'; }
-  function close() { mask.classList.remove('on'); document.body.style.overflow = ''; }
-
-  let seen = false;
-  try { seen = localStorage.getItem(KEY) === '1'; } catch (e) {}
-  if (!seen) setTimeout(open, 700);
-
-  document.getElementById('noticeClose').addEventListener('click', close);
-  document.getElementById('noticeLater').addEventListener('click', close);
-  document.getElementById('noticeOk').addEventListener('click', function () {
-    try { localStorage.setItem(KEY, '1'); } catch (e) {}
-    close();
-  });
-  mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && mask.classList.contains('on')) close();
-  });
-
-  const again = document.getElementById('noticeOpen');
-  if (again) again.addEventListener('click', function (e) { e.preventDefault(); open(); });
-})();
-</script>
-
-<script src="agreement.js?v=20261128j"></script>
-<script src="bossmode.js?v=1"></script>
-<script>
-(function () {
-  const mask = document.getElementById('agreeMask');
-  if (!mask) return;
-  const list = document.getElementById('agreeList');
-  const chk  = document.getElementById('agreeChk');
-  const go   = document.getElementById('agreeGo');
-  const url  = (window.CLUB && window.CLUB.formUrl) || 'https://v.wjx.cn/vm/OtciWDS.aspx';
-  const OPEN = !(window.CLUB && window.CLUB.formOpen === false);
-  const WX   = (window.CLUB && window.CLUB.contact) || '';
-
-  if (!OPEN) {
-    const note = document.getElementById('agreeClosed');
-    if (note) {
-      note.style.display = '';
-      note.innerHTML = '本期报名已结束。想加入的同学请加社长微信 <b>' + WX +
-        '</b>，或下学期再来看看。';
-    }
-    go.textContent = '本期报名已结束';
-    go.disabled = true;
   }
 
-  (window.CLUB && window.CLUB.agreement || []).forEach(function (t) {
-    const li = document.createElement('li');
-    li.innerHTML = t;
-    list.appendChild(li);
-  });
+  /* ---------- 顶栏 & 分页点 ---------- */
+  var bar = document.getElementById('bar');
+  var dots = [].slice.call(document.querySelectorAll('#dots a'));
+  var secs = [].slice.call(document.querySelectorAll('.sec'));
+  var barsEl = document.getElementById('bars');
 
-  function open()  { mask.classList.add('on'); document.body.style.overflow = 'hidden'; }
-  function close() { mask.classList.remove('on'); document.body.style.overflow = ''; }
+  function onScroll(){
+    var y = window.scrollY || window.pageYOffset;
+    bar.classList.toggle('solid', y > 20);
 
-  document.querySelectorAll('a[href*="wjx.cn"]').forEach(function (a) {
-    if (a.hasAttribute('data-skip-agree')) return;   /* 社员统计等外部表单不弹入社须知 */
-    a.addEventListener('click', function (e) { e.preventDefault(); open(); });
-  });
-  document.getElementById('agreeClose').addEventListener('click', close);
-  document.getElementById('agreeCancel').addEventListener('click', close);
-  chk.addEventListener('change', function () { go.disabled = !chk.checked || !OPEN; });
-  go.addEventListener('click', function () {
-    if (!chk.checked || !OPEN) return;
-    window.open(url, '_blank', 'noopener');
-    close();
-  });
-  if (location.hash === '#agree') open();
-  mask.addEventListener('click', function (e) { if (e.target === mask) close(); });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && mask.classList.contains('on')) close();
-  });
+    reveal();
+    var mid = y + window.innerHeight * 0.45, cur = 0;
+    secs.forEach(function(s, i){ if (s.offsetTop <= mid) cur = i; });
+    dots.forEach(function(d, i){ d.classList.toggle('on', i === cur); });
+
+    if (barsEl && !barsEl.classList.contains('in')) {
+      var r = barsEl.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.78) barsEl.classList.add('in');
+    }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  onScroll();
+  reveal();
+
+  /* ---------- 访问计数 ---------- */
+  var base = (window.NHUAVC && window.NHUAVC.api) || '';
+  var hit = false;
+  try {
+    if (!sessionStorage.getItem('nhuavc_visit')) {
+      sessionStorage.setItem('nhuavc_visit', '1'); hit = true;
+    }
+  } catch(e){ hit = true; }
+
+  function paintVisits(n){
+    var a = document.getElementById('visitNum');
+    var b = document.getElementById('visitNum2');
+    if (a) a.textContent = n;
+    if (b) b.textContent = n;
+    if (a) {
+      var t0 = Date.now(), from = Math.max(0, n - 40);
+      (function tick(){
+        var p = Math.min(1, (Date.now() - t0) / 900);
+        a.textContent = Math.round(from + (n - from) * p);
+        if (p < 1) requestAnimationFrame(tick); else a.textContent = n;
+      })();
+    }
+  }
+  function localVisits(){
+    /* 后端不可用时的兜底：本机自增，起点 223 */
+    var n = 223;
+    try {
+      n = parseInt(localStorage.getItem('nhuavc_visits') || '223', 10);
+      if (!isFinite(n) || n < 223) n = 223;
+      n += 1;
+      localStorage.setItem('nhuavc_visits', String(n));
+    } catch(e){}
+    return n;
+  }
+
+  if (base) {
+    fetch(base.replace(/\/$/, '') + '/api/visits' + (hit ? '?hit=1' : ''), { mode: 'cors' })
+      .then(function(r){ return r.ok ? r.json() : Promise.reject(); })
+      .then(function(d){ paintVisits(d && d.count ? d.count : localVisits()); })
+      .catch(function(){ paintVisits(localVisits()); });
+  } else {
+    paintVisits(localVisits());
+  }
+
+  /* ---------- 照片跑马灯 ---------- */
+  var track = document.getElementById('mqTrack');
+  if (track && window.GALLERY && window.GALLERY.length) {
+    var picks = window.GALLERY.slice(0, 18);
+    var html = picks.map(function(p){
+      var id = String(p.i).padStart(4, '0');
+      return '<img src="assets/gallery/m/' + id + '.jpg" alt="" loading="lazy">';
+    }).join('');
+    track.innerHTML = html + html;   /* 复制一份，保证无缝 */
+  }
 })();
 </script>
 </body>
