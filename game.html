@@ -8,6 +8,8 @@
 <meta name="description" content="九天无人机社团自制小游戏：穿越机闯关、空域拦截射击，还有排行榜。">
 <link rel="icon" href="assets/mark.png">
 <link rel="stylesheet" href="style.css">
+<script src="site-config.js"></script>
+<script src="api.js"></script>
 <style>
   html,body{overflow-x:hidden;overscroll-behavior:none}
   body{background:linear-gradient(180deg,#DCEEF8 0%,#F2FAFE 40%,#FFFFFF 100%);min-height:100vh}
@@ -236,14 +238,33 @@ function saveScore(g, n, s) {
   all[g].sort((a, b) => b.s - a.s);
   all[g] = all[g].slice(0, 30);
   try { localStorage.setItem(LB_KEY, JSON.stringify(all)); } catch (e) {}
+  pushCloud(g, n, s);
 }
 function bestOf(g) {
   const b = loadBoard(g);
   return b.length ? b[0].s : 0;
 }
-function renderBoard(g) {
-  activeGame = g;
-  const list = loadBoard(g).slice(0, 10);
+
+/* ---------- 排行榜渲染 + 可选云端同步 ---------- */
+let boardSeq = 0;
+function apiOn() { return !!(window.NHUAVC_API && window.NHUAVC_API.enabled); }
+function dayOf(t) { const d = new Date(t || Date.now()); return (d.getMonth() + 1) + '/' + d.getDate(); }
+
+function mergeBoard(local, remote) {
+  const seen = Object.create(null), out = [];
+  (local || []).forEach(function (it) {
+    const k = it.n + '|' + it.s;
+    if (!seen[k]) { seen[k] = 1; out.push({ n: it.n, s: it.s, d: it.d || dayOf() }); }
+  });
+  (remote || []).forEach(function (it) {
+    const k = it.n + '|' + it.s;
+    if (!seen[k]) { seen[k] = 1; out.push({ n: it.n, s: it.s, d: dayOf(it.t), cloud: true }); }
+  });
+  out.sort(function (a, b) { return b.s - a.s; });
+  return out;
+}
+
+function paintBoard(g, list) {
   const ol = document.getElementById('ranks');
   document.getElementById('boardTitle').textContent =
     (g === 'slalom' ? '九天穿越机' : '空域拦截') + ' · 排行榜';
@@ -257,7 +278,32 @@ function renderBoard(g) {
     li.innerHTML = '<span class="no">' + (i + 1) + '</span><span class="nm"></span>' +
                    '<span class="sc">' + it.s + ' 分</span><span class="dt">' + (it.d || '') + '</span>';
     li.querySelector('.nm').textContent = it.n;
+    if (it.cloud) li.title = '来自云端排行榜';
     ol.appendChild(li);
+  });
+}
+
+function renderBoard(g) {
+  activeGame = g;
+  paintBoard(g, loadBoard(g).slice(0, 10));
+  pullCloud(g);
+}
+
+function pullCloud(g) {
+  if (!apiOn()) return;
+  const seq = ++boardSeq;
+  window.NHUAVC_API.getScores(g).then(function (r) {
+    if (!r || !r.ok || seq !== boardSeq || activeGame !== g) return;
+    paintBoard(g, mergeBoard(loadBoard(g), r.list).slice(0, 10));
+  });
+}
+
+function pushCloud(g, n, s) {
+  if (!apiOn()) return;
+  window.NHUAVC_API.postScore(g, n, s).then(function (r) {
+    if (r && r.ok && activeGame === g) {
+      paintBoard(g, mergeBoard(loadBoard(g), r.list).slice(0, 10));
+    }
   });
 }
 
