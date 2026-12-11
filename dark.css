@@ -298,3 +298,10 @@ body::after{
   .ring .spin,.ring .spin-rev,.mq-track,.cue i,.visits .dot{animation:none}
   html{scroll-behavior:auto;scroll-snap-type:none}
 }
+
+/* 窄屏：首屏 eyebrow 不再显示前导线，避免折行后悬空 */
+@media (max-width:640px){
+  .hero .eyebrow::before{display:none}
+  .hero .eyebrow{font-size:10px;letter-spacing:.22em;line-height:2}
+  .hero .eyebrow br{display:none}
+}
