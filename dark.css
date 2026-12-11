@@ -323,3 +323,8 @@ body::after{
   .games{grid-template-columns:1fr;gap:12px;margin-top:30px}
   .gcard{padding:20px 20px 18px}
 }
+
+/* 首屏 GAMES 入口 */
+.tag-go{border-color:rgba(70,214,245,.45);color:var(--cyan);text-decoration:none;transition:.3s}
+.tag-go:hover{background:rgba(70,214,245,.12);border-color:rgba(70,214,245,.8)}
+
