@@ -305,3 +305,21 @@ body::after{
   .hero .eyebrow{font-size:10px;letter-spacing:.22em;line-height:2}
   .hero .eyebrow br{display:none}
 }
+
+/* ---------------- 游戏 ---------------- */
+.games{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:42px}
+.gcard{display:block;position:relative;padding:26px 26px 24px;border:1px solid var(--line);border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0));
+  transition:border-color .35s,background .35s,transform .35s}
+.gcard:hover{border-color:rgba(70,214,245,.55);background:rgba(70,214,245,.055);transform:translateY(-3px)}
+.gcard .gno{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.3em;color:var(--cyan);opacity:.8}
+.gcard .garrow{position:absolute;right:24px;top:22px;color:var(--dim-2);font-size:15px;transition:color .3s,transform .3s}
+.gcard:hover .garrow{color:var(--cyan);transform:translate(3px,-3px)}
+.gcard h3{margin:14px 0 0;font-size:clamp(19px,2vw,25px);font-weight:800;letter-spacing:-.01em}
+.gcard p{margin:10px 0 0;color:var(--dim);font-size:13.5px;line-height:1.8}
+.gcard .gtag{display:inline-block;margin-top:18px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:10.5px;letter-spacing:.18em;color:var(--dim-2);text-transform:uppercase}
+@media (max-width:760px){
+  .games{grid-template-columns:1fr;gap:12px;margin-top:30px}
+  .gcard{padding:20px 20px 18px}
+}
