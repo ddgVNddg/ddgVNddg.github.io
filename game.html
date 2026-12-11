@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#E8F5FB">
 <title>小游戏 · 九天无人机社团</title>
-<meta name="description" content="九天无人机社团自制小游戏：穿越机闯关、空域拦截射击，还有排行榜。">
+<meta name="description" content="九天无人机社团自制小游戏：九天淘金、空域拦截射击，还有排行榜。">
 <link rel="icon" href="assets/mark.png">
 <link rel="stylesheet" href="style.css">
 <script src="site-config.js"></script>
@@ -126,38 +126,41 @@
   </div>
 
   <div class="tabs" role="tablist">
-    <button class="tab on" data-game="slalom" role="tab">九天穿越机</button>
+    <button class="tab on" data-game="slalom" role="tab">九天淘金</button>
     <button class="tab" data-game="shooter" role="tab">空域拦截</button>
   </div>
 
-  <!-- ============ 游戏一：穿越机 ============ -->
+  <!-- ============ 游戏一：九天淘金 ============ -->
   <div class="gamepane on" id="pane-slalom">
     <div class="stage slalom" id="stageS">
       <canvas id="cvS"></canvas>
       <div class="hud">
         <div class="row">
-          <div class="pill">分数 <span id="sScore">0</span></div>
-          <div class="pill">通过 <span id="sGate">0</span> 门</div>
+          <div class="pill">金钱 <span id="sScore">0</span></div>
+          <div class="pill">目标 <span id="sGoal">300</span></div>
         </div>
         <div class="row">
-          <div class="pill" id="sBest">最高 <span>0</span></div>
-          <div class="pill tap" id="sMute">🔊</div>
+          <div class="pill">第 <span id="sLevel">1</span> 关 · <span id="sTime">60</span>s</div>
+          <div class="row" style="gap:6px">
+            <div class="pill" id="sBest">最高 <span>0</span></div>
+            <div class="pill tap" id="sMute">🔊</div>
+          </div>
         </div>
       </div>
 
       <div class="overlay on" id="sStart">
         <div class="panel">
-          <h2>九天穿越机</h2>
-          <p>按住屏幕向上推，松手往下掉。<br>穿过光门 +1，吃到金圈 +3。</p>
-          <button class="gbtn" id="sGo">起飞</button>
-          <div class="keys">手机：按住右下角「推」　·　电脑：<kbd>空格</kbd> / <kbd>↑</kbd> / 按住鼠标</div>
+          <h2>九天淘金</h2>
+          <p>钩子左右摆，点一下甩出去。<br>金块换钱，石头又重又不值钱。</p>
+          <button class="gbtn" id="sGo">开始挖</button>
+          <div class="keys">手机：点屏幕　·　电脑：<kbd>空格</kbd> / 点击</div>
         </div>
       </div>
 
       <div class="overlay" id="sOver">
         <div class="panel">
-          <h2>坠机了</h2>
-          <div class="big"><span id="sFinal">0</span><small>分 · 通过 <span id="sFinalGate">0</span> 门</small></div>
+          <h2 id="sOverH">时间到</h2>
+          <div class="big"><span id="sFinal">0</span><small>元 · 第 <span id="sFinalLv">1</span> 关</small></div>
           <div class="savebox" id="sSave">
             <input id="sName" maxlength="8" placeholder="留个名字上榜">
             <div><button class="gbtn" id="sSaveBtn">记入排行榜</button></div>
@@ -168,7 +171,8 @@
     </div>
   </div>
 
-  <!-- ============ 游戏二：空域拦截 ============ -->
+  
+<!-- ============ 游戏二：空域拦截 ============ -->
   <div class="gamepane" id="pane-shooter">
     <div class="stage" id="stageT">
       <canvas id="cvT"></canvas>
@@ -210,7 +214,7 @@
   <div class="board">
     <div class="bh">
       <div>
-        <h2 id="boardTitle">九天穿越机 · 排行榜</h2>
+        <h2 id="boardTitle">九天淘金 · 排行榜</h2>
         <div class="note" id="boardNote">只记录这台设备上的成绩（网站是静态托管，没有服务器存分数）。</div>
       </div>
       <button class="clear" id="clearBtn">清空本机记录</button>
@@ -267,7 +271,7 @@ function mergeBoard(local, remote) {
 function paintBoard(g, list) {
   const ol = document.getElementById('ranks');
   document.getElementById('boardTitle').textContent =
-    (g === 'slalom' ? '九天穿越机' : '空域拦截') + ' · 排行榜';
+    (g === 'slalom' ? '九天淘金' : '空域拦截') + ' · 排行榜';
   ol.innerHTML = '';
   if (!list.length) {
     ol.innerHTML = '<div class="empty">还没有记录，来当第一个上榜的人。</div>';
@@ -342,351 +346,538 @@ const Sfx = (function () {
 })();
 
 /* =========================================================
-   游戏一：九天穿越机
+   游戏一：九天淘金（黄金矿工玩法）
    ========================================================= */
 (function () {
   const stage = document.getElementById('stageS');
   const cv = document.getElementById('cvS');
-  const ctx = cv.getContext('2d');
-  let W = 0, H = 0, DPR = 1, running = false, raf = 0;
+  const g = cv.getContext('2d');
+  const elScore = document.getElementById('sScore');
+  const elGoal = document.getElementById('sGoal');
+  const elTime = document.getElementById('sTime');
+  const elLevel = document.getElementById('sLevel');
+  const elBest = document.getElementById('sBest');
+  const elMute = document.getElementById('sMute');
+  const elStart = document.getElementById('sStart');
+  const elOver = document.getElementById('sOver');
+  const elOverH = document.getElementById('sOverH');
+  const elFinal = document.getElementById('sFinal');
+  const elFinalLv = document.getElementById('sFinalLv');
+  const saveBox = document.getElementById('sSave');
+  const nm = document.getElementById('sName');
+  const saveBtn = document.getElementById('sSaveBtn');
+
+  let W = 640, H = 480, dpr = 1;
+  let raf = 0, running = false, lastT = 0;
+  let muted = false;
+
   const READY = 0, PLAY = 1, OVER = 2;
   let state = READY;
-  const GRAV = 1650, LIFT = 2950, VMAX = 720;
-  let d, gates, rings, parts, clouds, spd, score, gateCount, shake, nextGate, lastT = 0;
-  let holding = false;
-  let scrollT = 0;
-  const isTouch = (window.matchMedia && window.matchMedia('(hover:none)').matches) ||
-                  ('ontouchstart' in window && window.innerWidth < 900);
 
+  const SURF = 0.17;          // 地面线（占高度比例）
+  let money = 0, level = 1, goal = 300, timeLeft = 60;
+  let items = [], specks = [], sparks = [];
+  let pivot = { x: 320, y: 60 };
+  let hook = { a: Math.PI / 2, len: 26, mode: 'swing', held: null, swing: 0 };
+  let best = 0, toast = null;
+
+  /* ---------- 工具 ---------- */
+  function beep(f, d, type, vol) {
+    if (muted) return;
+    try { if (window.Sfx && Sfx.tone) Sfx.tone(f, d, type || 'square', vol || 0.05); } catch (e) {}
+  }
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  /* ---------- 尺寸 ---------- */
   function resize() {
     const r = stage.getBoundingClientRect();
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    W = Math.max(280, Math.round(r.width)); H = Math.max(200, Math.round(r.height));
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (state !== PLAY) reset();
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = Math.max(300, Math.round(r.width));
+    H = Math.max(320, Math.round(r.height));
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.width = W + 'px';
+    cv.style.height = H + 'px';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pivot.x = W / 2;
+    pivot.y = H * SURF - 12;
+    buildSpecks();
   }
 
-  function reset() {
-    d = { x: W * 0.26, y: H * 0.45, vy: 0, r: Math.max(11, Math.min(H * 0.032, 22)), rot: 0, thrust: false };
-    gates = []; rings = []; parts = [];
-    clouds = [];
-    for (let i = 0; i < 6; i++) clouds.push({ x: Math.random() * W, y: Math.random() * H * 0.8,
-      s: 0.5 + Math.random() * 0.9, a: 0.05 + Math.random() * 0.08 });
-    spd = Math.max(210, W * 0.32); score = 0; gateCount = 0; shake = 0; nextGate = 0; scrollT = 0;
-    hud();
+  function surfaceY() { return H * SURF; }
+
+  function buildSpecks() {
+    specks = [];
+    const sy = surfaceY();
+    const n = Math.round(W * H / 5200);
+    for (let i = 0; i < n; i++) {
+      specks.push({
+        x: rnd(4, W - 4),
+        y: rnd(sy + 14, H - 4),
+        r: rnd(0.6, 1.9),
+        a: rnd(0.05, 0.16)
+      });
+    }
   }
 
-  function hud() {
-    document.getElementById('sScore').textContent = score;
-    document.getElementById('sGate').textContent = gateCount;
+  /* ---------- 关卡 ---------- */
+  function resetLevel() {
+    items = [];
+    sparks = [];
+    hook.mode = 'swing';
+    hook.len = 26;
+    hook.held = null;
+    hook.swing = 0;
+    const sy = surfaceY();
+    const top = sy + 44, bot = H - 26;
+    const counts = {
+      small: 5 + Math.min(3, level - 1),
+      big: 2 + Math.min(2, Math.floor(level / 2)),
+      rock: 3 + Math.min(3, level - 1),
+      gem: level >= 2 ? 1 : 0,
+      scrap: 1 + (level % 2)
+    };
+    const plan = [];
+    for (let i = 0; i < counts.small; i++) plan.push({ type: 'gold', r: 11, v: 65, w: 1.5 });
+    for (let i = 0; i < counts.big; i++) plan.push({ type: 'gold', r: 18, v: 170, w: 3.4 });
+    for (let i = 0; i < counts.rock; i++) plan.push({ type: 'rock', r: 17, v: 18, w: 6.2 });
+    for (let i = 0; i < counts.scrap; i++) plan.push({ type: 'scrap', r: 12, v: 40, w: 2.6 });
+    for (let i = 0; i < counts.gem; i++) plan.push({ type: 'gem', r: 10, v: 520, w: 1.1 });
+
+    let guard = 0;
+    while (plan.length && guard < 900) {
+      guard++;
+      const p = plan[0];
+      const x = rnd(p.r + 14, W - p.r - 14);
+      const y = rnd(top + p.r, bot - p.r);
+      // 别挡住钩子正下方，也别和别的挤在一起
+      if (Math.abs(x - pivot.x) < 26 && y < top + 90) continue;
+      let ok = true;
+      for (const it of items) {
+        const d = Math.hypot(it.x - x, it.y - y);
+        if (d < it.r + p.r + 8) { ok = false; break; }
+      }
+      if (!ok) continue;
+      items.push({ x, y, r: p.r, v: p.v, w: p.w, type: p.type });
+      plan.shift();
+    }
   }
 
-  function spawn() {
-    const gapH = Math.max(H * 0.32, 150 - Math.min(58, gateCount * 4));
-    const mg = H * 0.10;
-    const gapY = mg + Math.random() * Math.max(10, H - gapH - mg * 2);
-    gates.push({ x: W + 70, gapY: gapY, gapH: gapH, passed: false });
-    if (Math.random() < 0.55) rings.push({ x: W + 70 + 30, y: gapY + gapH / 2,
-      r: Math.max(11, H * 0.026), taken: false, ph: Math.random() * 6.28 });
-    nextGate = W + 70 + Math.max(210, spd * 0.95);
+  function startGame() {
+    money = 0;
+    level = 1;
+    goal = 300;
+    timeLeft = 60;
+    state = PLAY;
+    elStart.classList.remove('on');
+    elOver.classList.remove('on');
+    resetLevel();
+    syncHud();
+    beep(660, 0.06, 'sine', 0.05);
   }
 
-  function puff(x, y, n) {
-    for (let i = 0; i < n; i++) parts.push({ x: x, y: y + (Math.random() - 0.5) * 6,
-      vx: -40 - Math.random() * 80, vy: (Math.random() - 0.5) * 40,
-      life: 0.45 + Math.random() * 0.4, age: 0, r: 1.3 + Math.random() * 2 });
+  function nextLevel() {
+    level++;
+    goal += 260;
+    timeLeft = 60;
+    resetLevel();
+    toast = { text: '第 ' + level + ' 关 · 目标 ' + goal + ' 元', life: 1.6 };
+    syncHud();
+    beep(880, 0.09, 'sine', 0.05);
   }
-  function burst(x, y, n, c) {
-    for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, sp = 60 + Math.random() * 210;
-      parts.push({ x: x, y: y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
-        life: 0.45 + Math.random() * 0.5, age: 0, r: 1.5 + Math.random() * 2.3, c: c }); }
+
+  function gameOver() {
+    state = OVER;
+    hook.mode = 'swing';
+    hook.len = 26;
+    hook.held = null;
+    elFinal.textContent = String(money);
+    elFinalLv.textContent = String(level);
+    elOverH.textContent = money > 0 ? '时间到' : '空手而归';
+    if (money > 0 && money > bestOf('slalom')) {
+      elBest.innerHTML = '最高 <span>' + money + '</span>';
+    }
+    elOver.classList.add('on');
+    if (saveBox) {
+      saveBox.classList.remove('done');
+      nm.value = localStorage.getItem('nhuavc_name_slalom') || '';
+      saveBtn.textContent = '记入排行榜';
+    }
+    beep(180, 0.24, 'sawtooth', 0.05);
+  }
+
+  /* ---------- HUD ---------- */
+  function syncHud() {
+    elScore.textContent = String(money);
+    elGoal.textContent = String(goal);
+    elTime.textContent = String(Math.max(0, Math.ceil(timeLeft)));
+    elLevel.textContent = String(level);
+  }
+
+  function bestOf(n) {
+    try {
+      const d = JSON.parse(localStorage.getItem('nhuavc_scores_v2') || '{}');
+      const l = d[n] || [];
+      return l.length ? l[0].s : 0;
+    } catch (e) { return 0; }
+  }
+
+  function refreshBest() {
+    best = bestOf('slalom');
+    if (elBest) elBest.innerHTML = '最高 <span>' + best + '</span>';
+  }
+
+  /* ---------- 逻辑 ---------- */
+  function shoot() {
+    if (state !== PLAY || hook.mode !== 'swing') return;
+    hook.mode = 'shoot';
+    beep(520, 0.05, 'square', 0.04);
+  }
+
+  function hookTip() {
+    return {
+      x: pivot.x + Math.cos(hook.a) * hook.len,
+      y: pivot.y + Math.sin(hook.a) * hook.len
+    };
   }
 
   function step(dt) {
-    clouds.forEach(c => { c.x -= spd * 0.12 * dt * c.s; if (c.x < -140) { c.x = W + 140; c.y = Math.random() * H * 0.85; } });
     if (state !== PLAY) return;
-
-    scrollT += spd * 0.5 * dt;
-    const acc = d.thrust ? -LIFT : GRAV;
-    d.vy = Math.max(-VMAX, Math.min(VMAX, d.vy + acc * dt));
-    d.y += d.vy * dt;
-    d.rot = Math.max(-0.35, Math.min(0.5, d.vy / 1500));
-    if (d.y > H * 0.86) { d.y = H * 0.86; d.vy = 0; }
-    if (d.thrust && Math.random() < 0.5) puff(d.x - d.r, d.y, 1);
-
-    spd += 7 * dt;
-    if (!gates.length || gates[gates.length - 1].x < W - 220) spawn();
-
-    for (let i = gates.length - 1; i >= 0; i--) {
-      const g = gates[i];
-      g.x -= spd * dt;
-      if (!g.passed && g.x + 20 < d.x) {
-        g.passed = true; score++; gateCount++;
-        burst(g.x, d.y, 8, '194,240,255'); Sfx.tone(660, .08, 'sine', .04); hud();
-      }
-      if (g.x < -110) gates.splice(i, 1);
+    timeLeft -= dt;
+    if (timeLeft <= 0) {
+      timeLeft = 0;
+      syncHud();
+      if (money >= goal) { nextLevel(); return; }
+      gameOver();
+      return;
     }
-    for (let i = rings.length - 1; i >= 0; i--) {
-      const r = rings[i]; r.x -= spd * dt;
-      if (!r.taken) {
-        const dx = r.x - d.x, dy = r.y - d.y;
-        if (dx * dx + dy * dy < (r.r + d.r * 0.85) ** 2) {
-          r.taken = true; score += 3; burst(r.x, r.y, 16, '255,214,120');
-          Sfx.tone(980, .1, 'triangle', .05); hud();
+    hook.swing += dt * 1.7;
+    if (hook.mode === 'swing') {
+      hook.a = Math.PI / 2 + Math.sin(hook.swing) * 1.02;
+      hook.len = 26;
+    } else if (hook.mode === 'shoot') {
+      hook.len += 620 * dt;
+      const t = hookTip();
+      if (t.x < -20 || t.x > W + 20 || t.y > H + 20) {
+        hook.mode = 'pull';
+        hook.speed = 460;
+      } else {
+        for (let i = 0; i < items.length; i++) {
+          const it = items[i];
+          if (Math.hypot(t.x - it.x, t.y - it.y) < it.r + 7) {
+            hook.held = it;
+            hook.mode = 'pull';
+            hook.speed = 330 / it.w;
+            items.splice(i, 1);
+            beep(it.type === 'gem' ? 1180 : it.type === 'rock' ? 210 : 760, 0.07, 'sine', 0.05);
+            break;
+          }
         }
       }
-      if (r.x < -70) rings.splice(i, 1);
+    } else if (hook.mode === 'pull') {
+      hook.len -= hook.speed * dt;
+      if (hook.len <= 26) {
+        hook.len = 26;
+        if (hook.held) {
+          money += hook.held.v;
+          sparks.push({ x: pivot.x, y: pivot.y + 6, life: 0.5, max: 0.5, txt: '+' + hook.held.v });
+          hook.held = null;
+          syncHud();
+        }
+        hook.mode = 'swing';
+      }
     }
-    for (let i = parts.length - 1; i >= 0; i--) {
-      const p = parts[i]; p.age += dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 250 * dt;
-      if (p.age > p.life) parts.splice(i, 1);
+    if (hook.held) {
+      const t = hookTip();
+      hook.held.x = t.x;
+      hook.held.y = t.y + hook.held.r * 0.7;
     }
-    for (let i = 0; i < gates.length; i++) {
-      const g = gates[i];
-      if (g.x > d.x + d.r + 30 || g.x + 54 < d.x - d.r) continue;
-      const hx = d.x + d.r * 0.8 > g.x + 5 && d.x - d.r * 0.8 < g.x + 49;
-      const hy = d.y - d.r * 0.7 < g.gapY || d.y + d.r * 0.7 > g.gapY + g.gapH;
-      if (hx && hy) return over();
+    for (let i = sparks.length - 1; i >= 0; i--) {
+      sparks[i].life -= dt;
+      if (sparks[i].life <= 0) sparks.splice(i, 1);
+    }
+    if (toast) {
+      toast.life -= dt;
+      if (toast.life <= 0) toast = null;
+    }
+    syncHud();
+  }
+
+  /* ---------- 绘制 ---------- */
+  function drawSky() {
+    const sy = surfaceY();
+    const grd = g.createLinearGradient(0, 0, 0, sy);
+    grd.addColorStop(0, '#0E1A26');
+    grd.addColorStop(0.62, '#16303F');
+    grd.addColorStop(1, '#1D4457');
+    g.fillStyle = grd;
+    g.fillRect(0, 0, W, sy + 1);
+
+    // 地平线光
+    const hz = g.createLinearGradient(0, sy - 46, 0, sy);
+    hz.addColorStop(0, 'rgba(70,214,245,0)');
+    hz.addColorStop(1, 'rgba(70,214,245,.10)');
+    g.fillStyle = hz;
+    g.fillRect(0, sy - 46, W, 46);
+    // 地平线
+    g.fillStyle = 'rgba(120,200,225,.25)';
+    g.fillRect(0, sy - 1, W, 1);
+  }
+
+  function drawGround() {
+    const sy = surfaceY();
+    const grd = g.createLinearGradient(0, sy, 0, H);
+    grd.addColorStop(0, '#2A1C10');
+    grd.addColorStop(0.4, '#20150C');
+    grd.addColorStop(1, '#150E08');
+    g.fillStyle = grd;
+    g.fillRect(0, sy, W, H - sy);
+    // 草皮/砂砾层
+    g.fillStyle = 'rgba(120,190,120,.10)';
+    for (let x = 0; x < W; x += 7) {
+      g.fillRect(x, sy + 1, 4, 2 + (x % 3));
+    }
+    for (const s of specks) {
+      g.fillStyle = 'rgba(230,220,200,' + s.a + ')';
+      g.beginPath();
+      g.arc(s.x, s.y, s.r, 0, 6.283);
+      g.fill();
     }
   }
 
-  function rr(x, y, w, h, r) {
-    r = Math.min(r, w / 2, h / 2); ctx.beginPath();
-    ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+  function drawItem(it) {
+    const x = it.x, y = it.y, r = it.r;
+    if (it.type === 'gold') {
+      const grd = g.createRadialGradient(x - r * 0.35, y - r * 0.4, r * 0.2, x, y, r);
+      grd.addColorStop(0, '#FFE9A8');
+      grd.addColorStop(0.55, '#F3C33F');
+      grd.addColorStop(1, '#B4831A');
+      g.fillStyle = grd;
+      g.beginPath();
+      g.moveTo(x - r, y);
+      g.lineTo(x - r * 0.55, y - r * 0.85);
+      g.lineTo(x + r * 0.5, y - r * 0.9);
+      g.lineTo(x + r, y - r * 0.1);
+      g.lineTo(x + r * 0.45, y + r * 0.85);
+      g.lineTo(x - r * 0.5, y + r * 0.8);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.55)';
+      g.beginPath();
+      g.ellipse(x - r * 0.3, y - r * 0.35, r * 0.26, r * 0.15, -0.5, 0, 6.283);
+      g.fill();
+    } else if (it.type === 'rock') {
+      g.fillStyle = '#565E66';
+      g.beginPath();
+      g.moveTo(x - r, y + r * 0.3);
+      g.lineTo(x - r * 0.6, y - r * 0.75);
+      g.lineTo(x + r * 0.2, y - r);
+      g.lineTo(x + r * 0.9, y - r * 0.25);
+      g.lineTo(x + r * 0.7, y + r * 0.8);
+      g.lineTo(x - r * 0.3, y + r * 0.95);
+      g.closePath();
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,.14)';
+      g.beginPath();
+      g.moveTo(x - r * 0.5, y - r * 0.3);
+      g.lineTo(x + r * 0.1, y - r * 0.8);
+      g.lineTo(x + r * 0.55, y - r * 0.3);
+      g.closePath();
+      g.fill();
+    } else if (it.type === 'gem') {
+      g.fillStyle = '#8BE9F7';
+      g.beginPath();
+      g.moveTo(x, y - r);
+      g.lineTo(x + r * 0.85, y - r * 0.15);
+      g.lineTo(x, y + r);
+      g.lineTo(x - r * 0.85, y - r * 0.15);
+      g.closePath();
+      g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.75)';
+      g.lineWidth = 1;
+      g.beginPath();
+      g.moveTo(x - r * 0.85, y - r * 0.15);
+      g.lineTo(x + r * 0.85, y - r * 0.15);
+      g.moveTo(x, y - r);
+      g.lineTo(x, y + r);
+      g.stroke();
+    } else {
+      // scrap：旧电池
+      g.fillStyle = '#8C949C';
+      g.beginPath();
+      g.roundRect ? g.roundRect(x - r * 0.6, y - r, r * 1.2, r * 2, 3) : g.rect(x - r * 0.6, y - r, r * 1.2, r * 2);
+      g.fill();
+      g.fillStyle = '#5C646C';
+      g.fillRect(x - r * 0.2, y - r - 3, r * 0.4, 3);
+      g.fillStyle = 'rgba(90,220,140,.75)';
+      g.fillRect(x - r * 0.6, y + r * 0.1, r * 1.2, r * 0.35);
+    }
+  }
+
+  function drawDrone() {
+    const px = pivot.x, py = pivot.y;
+    // 机臂
+    g.strokeStyle = '#C9D6E4';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(px - 20, py - 6); g.lineTo(px, py + 2); g.lineTo(px + 20, py - 6);
+    g.stroke();
+    // 桨圈
+    g.fillStyle = 'rgba(120,210,235,.20)';
+    for (const dx of [-22, 22]) {
+      g.beginPath();
+      g.arc(px + dx, py - 8, 9, 0, 6.283);
+      g.fill();
+    }
+    g.strokeStyle = 'rgba(150,225,245,.85)';
+    g.lineWidth = 1.4;
+    for (const dx of [-22, 22]) {
+      g.beginPath();
+      g.arc(px + dx, py - 8, 9, 0, 6.283);
+      g.stroke();
+    }
+    // 机身
+    g.fillStyle = '#E8F1F8';
+    g.beginPath();
+    if (g.roundRect) g.roundRect(px - 12, py - 8, 24, 14, 5); else g.rect(px - 12, py - 8, 24, 14);
+    g.fill();
+    g.fillStyle = '#2E86B8';
+    g.beginPath();
+    g.arc(px, py - 1, 3.2, 0, 6.283);
+    g.fill();
+    // 绞盘
+    g.fillStyle = '#9BA9B8';
+    g.fillRect(px - 2, py + 5, 4, 4);
+  }
+
+  function drawHook() {
+    const t = hookTip();
+    g.strokeStyle = 'rgba(215,228,200,.85)';
+    g.lineWidth = 1.6;
+    g.beginPath();
+    g.moveTo(pivot.x, pivot.y + 8);
+    g.lineTo(t.x, t.y);
+    g.stroke();
+
+    const a = hook.a;
+    g.save();
+    g.translate(t.x, t.y);
+    g.rotate(a - Math.PI / 2);
+    g.strokeStyle = '#D8E4C8';
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(0, -2); g.lineTo(0, 6);
+    g.moveTo(-6, 4); g.lineTo(0, 9); g.lineTo(6, 4);
+    g.stroke();
+    g.restore();
+
+    if (hook.held) drawItem(hook.held);
   }
 
   function draw() {
-    const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#BFE3F5'); sky.addColorStop(.45, '#EAF6FC'); sky.addColorStop(1, '#FFF');
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+    g.clearRect(0, 0, W, H);
+    drawSky();
+    drawGround();
+    for (const it of items) drawItem(it);
+    drawDrone();
+    drawHook();
 
-    clouds.forEach(c => {
-      ctx.beginPath();
-      ctx.arc(c.x, c.y, 24 * c.s, 0, 6.283);
-      ctx.arc(c.x + 27 * c.s, c.y + 7 * c.s, 18 * c.s, 0, 6.283);
-      ctx.arc(c.x - 27 * c.s, c.y + 7 * c.s, 16 * c.s, 0, 6.283);
-      ctx.fillStyle = 'rgba(120,180,215,' + c.a + ')'; ctx.fill();
-    });
-
-    ctx.fillStyle = '#D6E9F3'; ctx.fillRect(0, H * 0.86, W, H * 0.14);
-    ctx.fillStyle = '#C3DCEA';
-    const bw = Math.max(34, W * 0.075), bg = 14;
-    const off = scrollT % (bw + bg);
-    for (let x = -off; x < W + bw; x += bw + bg) {
-      const hh = 12 + ((Math.floor((x + off) / (bw + bg)) * 37) % 22);
-      ctx.fillRect(x, H * 0.86 - hh, bw, hh);
+    // 火花
+    for (const s of sparks) {
+      const k = s.life / s.max;
+      g.globalAlpha = k;
+      g.fillStyle = '#FFD873';
+      g.font = '600 15px ui-sans-serif,system-ui,sans-serif';
+      g.textAlign = 'center';
+      g.fillText(s.txt, s.x, s.y - (1 - k) * 26);
+      g.globalAlpha = 1;
     }
 
-    gates.forEach(g => {
-      const gr = ctx.createLinearGradient(g.x, 0, g.x + 54, 0);
-      gr.addColorStop(0, 'rgba(46,134,184,.88)'); gr.addColorStop(1, 'rgba(23,97,140,.95)');
-      ctx.fillStyle = gr;
-      rr(g.x, 0, 54, g.gapY, 8); ctx.fill();
-      rr(g.x, g.gapY + g.gapH, 54, H * 0.86 - (g.gapY + g.gapH), 8); ctx.fill();
-      ctx.fillStyle = 'rgba(159,216,242,.9)';
-      ctx.fillRect(g.x + 4, g.gapY - 3, 46, 3);
-      ctx.fillRect(g.x + 4, g.gapY + g.gapH, 46, 3);
-    });
-
-    rings.forEach(r => {
-      if (r.taken) return;
-      const pulse = 1 + Math.sin(performance.now() / 260 + r.ph) * 0.08;
-      ctx.save(); ctx.translate(r.x, r.y); ctx.scale(pulse, pulse);
-      ctx.beginPath(); ctx.arc(0, 0, r.r, 0, 6.283);
-      ctx.strokeStyle = '#E9B44C'; ctx.lineWidth = Math.max(3, r.r * .32); ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, r.r * .42, 0, 6.283);
-      ctx.fillStyle = 'rgba(233,180,76,.35)'; ctx.fill(); ctx.restore();
-    });
-
-    parts.forEach(p => {
-      const a = 1 - p.age / p.life;
-      ctx.fillStyle = 'rgba(' + (p.c || '120,180,215') + ',' + (a * .85) + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r * a + .4, 0, 6.283); ctx.fill();
-    });
-
-    if (d) {
-      const s = d.r * 1.5, t = performance.now() / 1000;
-      ctx.save(); ctx.translate(d.x, d.y); ctx.rotate(d.rot);
-      ctx.strokeStyle = '#14567E'; ctx.lineWidth = 3; ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(-s * .6, -s * .48); ctx.lineTo(s * .6, s * .48);
-      ctx.moveTo(s * .6, -s * .48); ctx.lineTo(-s * .6, s * .48); ctx.stroke();
-      ctx.strokeStyle = 'rgba(46,134,184,.5)'; ctx.lineWidth = 2;
-      [[-s * .6, -s * .48], [s * .6, -s * .48], [-s * .6, s * .48], [s * .6, s * .48]].forEach((p, i) => {
-        ctx.beginPath();
-        ctx.ellipse(p[0], p[1], d.r * .48, d.r * .15 * Math.abs(Math.cos(t * 26 + i)), 0, 0, 6.283);
-        ctx.stroke();
-      });
-      const bg2 = ctx.createLinearGradient(0, -d.r * .6, 0, d.r * .6);
-      bg2.addColorStop(0, '#3E93C4'); bg2.addColorStop(1, '#17618C');
-      ctx.fillStyle = bg2; rr(-d.r * .76, -d.r * .45, d.r * 1.52, d.r * .9, d.r * .32); ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2; ctx.stroke();
-      ctx.beginPath(); ctx.arc(d.r * .2, 0, d.r * .25, 0, 6.283);
-      ctx.fillStyle = '#0E2A3A'; ctx.fill();
-      ctx.beginPath(); ctx.arc(d.r * .2, -d.r * .06, d.r * .09, 0, 6.283);
-      ctx.fillStyle = 'rgba(180,235,255,.9)'; ctx.fill();
-      ctx.restore();
+    if (toast) {
+      g.globalAlpha = Math.min(1, toast.life);
+      g.fillStyle = '#46D6F5';
+      g.font = '700 16px ui-sans-serif,system-ui,sans-serif';
+      g.textAlign = 'center';
+      g.fillText(toast.text, W / 2, surfaceY() * 0.55);
+      g.globalAlpha = 1;
     }
 
-    /* 触屏推力按钮（画在 canvas 上，位置绝对可靠） */
-    if (isTouch && state === PLAY) {
-      const br = 38, bx = W - br - 16, by = H - br - 16;
-      const on = !!(d && d.thrust);
-      const rg = ctx.createRadialGradient(bx, by - br * .35, br * .1, bx, by, br);
-      if (on) {
-        rg.addColorStop(0, 'rgba(200,252,255,.98)');
-        rg.addColorStop(1, 'rgba(46,134,184,.95)');
-      } else {
-        rg.addColorStop(0, 'rgba(70,160,210,.9)');
-        rg.addColorStop(1, 'rgba(14,58,82,.9)');
-      }
-      ctx.beginPath(); ctx.arc(bx, by, br, 0, 6.283);
-      ctx.fillStyle = rg; ctx.fill();
-      ctx.strokeStyle = on ? 'rgba(255,255,255,.95)' : 'rgba(170,240,255,.6)';
-      ctx.lineWidth = 2.5; ctx.stroke();
-      ctx.fillStyle = on ? '#04141C' : '#EAF9FF';
-      ctx.font = 'italic 800 20px "Microsoft YaHei", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('推', bx, by + 1);
-    }
-
-    if (shake > .2) {
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
-    }
+    // 时间条
+    const sy = surfaceY();
+    const pct = clamp(timeLeft / 60, 0, 1);
+    g.fillStyle = 'rgba(255,255,255,.08)';
+    g.fillRect(0, sy - 3, W, 3);
+    g.fillStyle = pct < 0.25 ? '#FF7A59' : '#46D6F5';
+    g.fillRect(0, sy - 3, W * pct, 3);
   }
 
-  function loop(ts) {
+  /* ---------- 主循环 ---------- */
+  function loop(t) {
     if (!running) return;
-    if (!lastT) lastT = ts;
-    let dt = (ts - lastT) / 1000; lastT = ts;
-    dt = Math.min(dt, .05);
-    step(dt); draw();
-    if (shake > .2) shake *= .9;
+    if (!lastT) lastT = t;
+    let dt = (t - lastT) / 1000;
+    lastT = t;
+    if (dt > 0.05) dt = 0.05;
+    if (state === PLAY) step(dt);
+    draw();
     raf = requestAnimationFrame(loop);
   }
 
-  function start() {
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    reset(); state = PLAY; lastT = 0;
-    document.getElementById('sStart').classList.remove('on');
-    document.getElementById('sOver').classList.remove('on');
-    document.getElementById('sSave').classList.remove('on');
-    if (holding) d.thrust = true;
-    document.body.classList.add('playing');
-    Sfx.tone(520, .08, 'sine', .04);
-  }
-
-  function over() {
+  /* ---------- 事件 ---------- */
+  stage.addEventListener('pointerdown', function (e) {
+    if (e.target.closest('.overlay') || e.target.closest('#sMute')) return;
     if (state !== PLAY) return;
-    state = OVER; shake = 14; Sfx.noise(.2, 800);
-    holding = false; if (d) d.thrust = false;
-    document.body.classList.remove('playing');
-    burst(d.x, d.y, 24, '46,134,184');
-    document.getElementById('sFinal').textContent = score;
-    document.getElementById('sFinalGate').textContent = gateCount;
-    document.getElementById('sOver').classList.add('on');
-    document.getElementById('sSave').classList.add('on');
-    const nm = document.getElementById('sName');
-    nm.value = localStorage.getItem('nhuavc_name_slalom') || '';
-    if (score > bestOf('slalom')) document.getElementById('sBest').innerHTML = '最高 <span>' + score + '</span>';
-  }
-
-  /* 输入 */
-  function press() {
-    holding = true;
-    if (state === READY || state === OVER) { start(); return; }
-    if (state === PLAY) { d.thrust = true; puff(d.x - d.r, d.y, 2); }
-  }
-  function release() { holding = false; if (state === PLAY && d) d.thrust = false; }
-
-  stage.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-  const btnPos = { get x() { return W - 38 - 16; }, get y() { return H - 38 - 16; }, r: 38 };
-
-  function hitBtn(px, py) {
-    const dx = px - btnPos.x, dy = py - btnPos.y;
-    return dx * dx + dy * dy <= (btnPos.r * 1.18) * (btnPos.r * 1.18);
-  }
-
-  stage.addEventListener('pointerdown', e => {
-    if (e.target.closest('.overlay') || e.target.closest('.pill')) return;
-    e.preventDefault();
-    const rc = cv.getBoundingClientRect();
-    const px = e.clientX - rc.left, py = e.clientY - rc.top;
-
-    if (state === READY || state === OVER) { start(); return; }
-
-    if (isTouch) {
-      /* 触屏：优先按钮，按在别处也仍然可以推（保险起见，避免按钮失效就没法玩） */
-      holding = true;
-      if (d) d.thrust = true;
-      if (hitBtn(px, py) && typeof Sfx !== 'undefined') Sfx.tone(700, .04, 'sine', .02);
-      return;
-    }
-    press();
+    shoot();
   });
-
-  cv.addEventListener('pointerup', function () {
-    if (isTouch && d) { d.thrust = false; holding = false; }
-  });
-
-  window.addEventListener('pointerup', release);
-  window.addEventListener('pointercancel', release);
-  window.addEventListener('keydown', e => {
-    if (e.target && e.target.tagName === 'INPUT') {
-      if (e.code === 'Escape') e.target.blur();
-      return;
-    }
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'Enter') {
-      e.preventDefault(); press();
+  window.addEventListener('keydown', function (e) {
+    if (!running) return;
+    if (e.code === 'Space' || e.code === 'ArrowDown' || e.code === 'Enter') {
+      if (state === PLAY) { e.preventDefault(); shoot(); }
     }
   });
-  window.addEventListener('keyup', e => {
-    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') release();
+  if (elMute) elMute.addEventListener('click', function () {
+    muted = !muted;
+    elMute.textContent = muted ? '🔇' : '🔊';
   });
-
-  document.getElementById('sGo').addEventListener('click', start);
-  document.getElementById('sAgain').addEventListener('click', start);
-  document.getElementById('sSaveBtn').addEventListener('click', () => {
-    const inp = document.getElementById('sName');
-    const n = (inp.value || '').trim().slice(0, 8) || '匿名飞行员';
+  document.getElementById('sGo').addEventListener('click', startGame);
+  document.getElementById('sAgain').addEventListener('click', startGame);
+  if (saveBtn) saveBtn.addEventListener('click', function () {
+    const n = (nm.value || '').trim().slice(0, 8) || '无名';
     try { localStorage.setItem('nhuavc_name_slalom', n); } catch (e) {}
-    saveScore('slalom', n, score);
-    document.getElementById('sSave').classList.remove('on');
-    if (activeGame === 'slalom') renderBoard('slalom');
-    Sfx.tone(880, .1, 'triangle', .05);
-  });
-  document.getElementById('sName').addEventListener('keydown', e => {
-    if (e.key === 'Enter') document.getElementById('sSaveBtn').click();
-  });
-  document.getElementById('sMute').addEventListener('click', function () {
-    Sfx.setMuted(!Sfx.isMuted());
-    syncMute();
+    saveScore('slalom', n, money);
+    if (typeof renderBoard === 'function') renderBoard('slalom');
+    saveBox.classList.add('done');
+    saveBtn.textContent = '已记录 ✓';
+    refreshBest();
   });
 
-  function syncMute() {
-    const on = Sfx.isMuted();
-    document.getElementById('sMute').textContent = on ? '🔇' : '🔊';
-    document.getElementById('tMute').textContent = on ? '🔇' : '🔊';
-  }
+  let rzT = 0;
+  window.addEventListener('resize', function () {
+    clearTimeout(rzT);
+    rzT = setTimeout(function () { resize(); if (state === PLAY) resetLevel(); draw(); }, 160);
+  });
 
-  window.addEventListener('resize', () => { if (!running) resize(); else resizeKeep(); });
-  function resizeKeep() { const r = stage.getBoundingClientRect();
-    W = Math.max(280, Math.round(r.width)); H = Math.max(200, Math.round(r.height));
-    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
-
-  /* 生命周期 */
   window.Slalom = {
-    show: function () { running = true; lastT = 0; resize(); raf = requestAnimationFrame(loop); },
-    hide: function () { running = false; cancelAnimationFrame(raf); state = OVER; d && (d.thrust = false); },
-    refreshBest: function () { document.getElementById('sBest').innerHTML = '最高 <span>' + bestOf('slalom') + '</span>'; }
+    show: function () {
+      running = true;
+      lastT = 0;
+      resize();
+      refreshBest();
+      if (state === OVER) { state = READY; elOver.classList.remove('on'); }
+      elStart.classList.add('on');
+      state = READY;
+      draw();
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(loop);
+    },
+    hide: function () {
+      running = false;
+      cancelAnimationFrame(raf);
+      state = READY;
+    },
+    refreshBest: refreshBest
   };
-  window.SyncMute = syncMute;
-  window.SlalomRefresh = function () { document.getElementById('sBest').innerHTML = '最高 <span>' + bestOf('slalom') + '</span>'; };
 })();
 
 /* =========================================================
@@ -994,7 +1185,7 @@ const Sfx = (function () {
   tabs.forEach(t => t.addEventListener('click', () => select(t.dataset.game)));
 
   document.getElementById('clearBtn').addEventListener('click', function () {
-    if (!confirm('清空这台设备上「' + (activeGame === 'slalom' ? '穿越机' : '空域拦截') + '」的记录？')) return;
+    if (!confirm('清空这台设备上「' + (activeGame === 'slalom' ? '淘金' : '空域拦截') + '」的记录？')) return;
     const all = loadAll(); all[activeGame] = [];
     try { localStorage.setItem(LB_KEY, JSON.stringify(all)); } catch (e) {}
     renderBoard(activeGame);
